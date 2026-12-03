@@ -3728,7 +3728,7 @@ Peter rehearsed Step 2 of `docs/uscis/demo-script.md` and the "Show technical de
 
 **Peter's instruction: document this so it can be reversed after the demo is done.** This is a genuine bug fix, not a demo-only hack — the broken behavior (losing the preview on any live-call failure) was never correct, on any day, for any user. There is no reason to revert it once the demo has happened. But it is landing two days before a high-stakes live evaluation of exactly the code path it touches, which is reason enough to keep the reversal path explicit and cheap regardless of what's ultimately decided:
 
-- **To reverse:** `git revert <this round's commit hash — see the commit log for "Round 134" / "checkCaseNow"> ` on the `nextjs-app` branch, then redeploy. That restores the throw-on-any-failure behavior and the old two-field return shape exactly — `CheckNowButton.tsx` and `actions.ts` have no other changes mixed into the same commit.
+- **To reverse:** `git revert f19c077df643b8d410a51a8bb4f6114d54610080` on the `nextjs-app` branch, then redeploy. That restores the throw-on-any-failure behavior and the old two-field return shape exactly — `CheckNowButton.tsx` and `actions.ts` have no other changes mixed into that commit (this doc update is a separate, later change, so reverting the code commit alone doesn't touch this writeup).
 - **Nothing else depends on the new shape.** `CheckNowResult` is a new, additively-exported type with exactly one consumer; reverting removes it cleanly with no dangling import anywhere else in the codebase (confirmed by the single-caller check above).
 
 Not pushed or deployed yet — committed locally on `nextjs-app` only, pending Peter's go-ahead to push (a push here is the production deploy, same as the Appeals repo's `main`).

@@ -65,14 +65,32 @@ export async function getTrackedCases(userId: string): Promise<TrackedCase[]> {
   return result;
 }
 
+/** What a click on "Check now" always gets back, success or failure — see
+ *  the long comment on `checkCaseNow` below for why this is a return value
+ *  and not a thrown error once `requestPreview` exists. */
+export type CheckNowResult = {
+  requestPreview: { method: string; url: string; headers: Record<string, string> };
+} & ({ ok: true; statusText: string } | { ok: false; error: string });
+
 /**
  * CW-37 — on-demand status check, gated to CaseWhy Plus (free stays on the
  * once-daily cron). Reuses the exact same fetch/notify/update logic the
  * cron job runs per-row, just for one case, right now.
+ *
+ * FOUND DURING USCIS DEMO PREP (round 134) — `requestPreview` used to be
+ * built here and then discarded whenever `checkTrackedCaseNow` threw: the
+ * function rethrew a plain Error with no preview attached, so a live-call
+ * failure (a bad receipt number, a transient sandbox error, the real 429
+ * seen during the Sep 15 volume test) made "Show technical details" vanish
+ * entirely for that attempt — not just show an error, but make the demo's
+ * own Criterion #2 evidence unreachable right when a presenter would most
+ * need a fallback. The preview never depended on the live call succeeding
+ * (`describeCaseStatusRequest` makes no network call), so there was never
+ * a reason to lose it. Now the function ALWAYS returns the preview, and
+ * reports success/failure as data (`ok`), not as a throw — once past the
+ * pre-flight guards below, nothing here throws again.
  */
-export async function checkCaseNow(
-  trackedCaseId: string
-): Promise<{ statusText: string; requestPreview: { method: string; url: string; headers: Record<string, string> } }> {
+export async function checkCaseNow(trackedCaseId: string): Promise<CheckNowResult> {
   const { data: session } = await auth.getSession();
   if (!session?.user) {
     throw new Error("Sign in required.");
@@ -100,22 +118,24 @@ export async function checkCaseNow(
   // visibility into the actual outbound request their click triggers.
   const requestPreview = describeCaseStatusRequest(decryptField(row.receiptNumber));
 
-  let result;
   try {
-    result = await checkTrackedCaseNow(row);
+    const result = await checkTrackedCaseNow(row);
+    revalidatePath("/dashboard");
+    return { ok: true, statusText: result.status.statusText, requestPreview };
   } catch (err) {
     // Round 114 — USCIS's own demo criteria require their API's error
     // message to actually reach the UI, not be swallowed for a generic
-    // string (CheckNowButton.tsx already renders whatever this throws).
-    throw new Error(
-      err instanceof UscisApiError
-        ? `USCIS: ${extractUscisErrorMessage(err.detail)}`
-        : "Something went wrong checking this case."
-    );
+    // string. Round 134 — returned alongside requestPreview now, not thrown
+    // instead of it.
+    return {
+      ok: false,
+      error:
+        err instanceof UscisApiError
+          ? `USCIS: ${extractUscisErrorMessage(err.detail)}`
+          : "Something went wrong checking this case.",
+      requestPreview,
+    };
   }
-
-  revalidatePath("/dashboard");
-  return { statusText: result.status.statusText, requestPreview };
 }
 
 /**

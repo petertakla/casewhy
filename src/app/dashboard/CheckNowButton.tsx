@@ -73,9 +73,18 @@ export function CheckNowButton({
             setError(null);
             try {
               const result = await checkCaseNow(trackedCaseId);
-              setCheckedAt(new Date());
+              // Set regardless of ok/not — the whole point of the round 134
+              // fix is that a failed live call still has a real preview to
+              // show, not just an error message.
               setRequestPreview(result.requestPreview);
+              if (result.ok) {
+                setCheckedAt(new Date());
+              } else {
+                setError(result.error);
+              }
             } catch (err) {
+              // Only the pre-flight guards (sign-in, tier, case lookup) throw
+              // now — none of them have a requestPreview to show.
               setError(err instanceof Error ? err.message : es ? "Algo salió mal." : "Something went wrong.");
             }
           })

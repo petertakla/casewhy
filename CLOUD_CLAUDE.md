@@ -3713,3 +3713,22 @@ Peter's explicit call, made rather than left to guesswork: **do not link `/desk/
 **Not done, disclosed rather than silently skipped:** the advocate wave-1 email campaign this hub build was on the critical path for is a separate, later task (`appeals_followup-advocate-email-waves.md`, written once Appeals round 19 reports back) — nothing about sending emails happened this round.
 
 No `tsc`/lint/build applicable here (this codebase's own routes are untouched — see the branch-split note at the top of this entry). Deployed to `casewhyhub` (production, casewhyhub.com). Tracker's last line → **"133+ unclaimed."**
+
+## Round 134, DONE Dec 2 — "Show technical details" could vanish on a failed live check, found rehearsing the USCIS demo script
+
+Peter rehearsed Step 2 of `docs/uscis/demo-script.md` and the "Show technical details" toggle never appeared after clicking "Check now."
+
+**Root cause, found in `src/app/dashboard/actions.ts`'s `checkCaseNow()`:** `requestPreview` was built from `describeCaseStatusRequest()` — a pure function, no network call — *before* the live `checkTrackedCaseNow()` call, but only ever **returned** on that call's success path. Any failure (a receipt number outside the two confirmed-working ones, a transient sandbox error, the real 429 the Sep 15 volume test hit) threw a plain `Error` instead, discarding the already-built preview. `CheckNowButton.tsx`'s catch block only ever set the error message, never the preview — so the toggle had nothing to show.
+
+**Why this was a real demo risk, not just a rehearsal glitch:** Criterion #2's whole evidence is that panel. If the live sandbox has any bad moment during the actual Dec 9 call — exactly the kind of thing already observed once in testing — the presenter would have no way to recover the panel for that attempt, live, in front of the reviewer.
+
+**The fix:** `checkCaseNow()` no longer throws once `requestPreview` is built. It returns a discriminated result (`CheckNowResult` — `{ ok: true, statusText, requestPreview }` or `{ ok: false, error, requestPreview }`), so the preview is **always** present regardless of outcome. `CheckNowButton.tsx` now sets `requestPreview` unconditionally and only branches on `ok` for whether to update the "last checked" timestamp or show an error. The four pre-flight guards (sign-in, Plus tier, case lookup, pending-review) still throw exactly as before — none of them have a preview to lose, since they run before `requestPreview` is built.
+
+**Verified:** `npx tsc --noEmit` clean, `npx eslint src/app/dashboard/actions.ts src/app/dashboard/CheckNowButton.tsx` clean (0 problems), `npx next build` clean. Only one real caller of `checkCaseNow()` exists (`CheckNowButton.tsx` — checked, not assumed), so the signature change has no other call site to update.
+
+**Peter's instruction: document this so it can be reversed after the demo is done.** This is a genuine bug fix, not a demo-only hack — the broken behavior (losing the preview on any live-call failure) was never correct, on any day, for any user. There is no reason to revert it once the demo has happened. But it is landing two days before a high-stakes live evaluation of exactly the code path it touches, which is reason enough to keep the reversal path explicit and cheap regardless of what's ultimately decided:
+
+- **To reverse:** `git revert <this round's commit hash — see the commit log for "Round 134" / "checkCaseNow"> ` on the `nextjs-app` branch, then redeploy. That restores the throw-on-any-failure behavior and the old two-field return shape exactly — `CheckNowButton.tsx` and `actions.ts` have no other changes mixed into the same commit.
+- **Nothing else depends on the new shape.** `CheckNowResult` is a new, additively-exported type with exactly one consumer; reverting removes it cleanly with no dangling import anywhere else in the codebase (confirmed by the single-caller check above).
+
+Not pushed or deployed yet — committed locally on `nextjs-app` only, pending Peter's go-ahead to push (a push here is the production deploy, same as the Appeals repo's `main`).

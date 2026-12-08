@@ -44,6 +44,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // Opt-in only -- cron-job.org hits this same route+secret daily for the
+  // real automated run, and a per-case receipt-number/status breakdown on
+  // every one of those (not just the one-off manual demo call) is a wider
+  // standing exposure than this endpoint needs by default.
+  const verbose = new URL(request.url).searchParams.get("verbose") === "1";
+
   const startedAt = Date.now();
   const db = getDb();
   // Round 46 — "pending_review" cases (Plus accounts past the 10-case
@@ -63,8 +69,24 @@ export async function POST(request: Request) {
   // screen during the demo. `receiptNumber` closes that gap directly in
   // the JSON the reviewer is already looking at.
   const errors: Array<{ id: string; receiptNumber: string; message: string }> = [];
+  // Only populated when `verbose=1` -- the same per-case detail the
+  // dashboard already shows (Step 5), surfaced here too so Step 6's
+  // response is self-contained during the live demo.
+  const checkedDetails: Array<{ id: string; receiptNumber: string; formType: string; statusText: string }> = [];
   let stoppedEarly = false;
   let isFirstRow = true;
+
+  function recordSuccess(row: (typeof rows)[number], status: { receiptNumber: string; formType: string; statusText: string }) {
+    checked++;
+    if (verbose) {
+      checkedDetails.push({
+        id: row.id,
+        receiptNumber: status.receiptNumber,
+        formType: status.formType,
+        statusText: status.statusText,
+      });
+    }
+  }
 
   for (const row of rows) {
     if (Date.now() - startedAt >= TIME_BUDGET_MS) {
@@ -82,8 +104,8 @@ export async function POST(request: Request) {
     }
     isFirstRow = false;
     try {
-      const { notified: wasNotified } = await checkTrackedCaseNow(row);
-      checked++;
+      const { status, notified: wasNotified } = await checkTrackedCaseNow(row);
+      recordSuccess(row, status);
       if (wasNotified) notified++;
     } catch (err) {
       // A 429 is the transient spike-arrest case above, not a real
@@ -93,8 +115,8 @@ export async function POST(request: Request) {
       if (err instanceof UscisApiError && err.status === 429) {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         try {
-          const { notified: wasNotified } = await checkTrackedCaseNow(row);
-          checked++;
+          const { status, notified: wasNotified } = await checkTrackedCaseNow(row);
+          recordSuccess(row, status);
           if (wasNotified) notified++;
           continue;
         } catch (retryErr) {
@@ -124,5 +146,6 @@ export async function POST(request: Request) {
     errors,
     stoppedEarly,
     remaining: rows.length - checked - errors.length,
+    ...(verbose ? { checkedDetails } : {}),
   });
 }

@@ -23,6 +23,7 @@
 import { asc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { trackedCases } from "@/lib/db/schema";
+import { decryptField } from "@/lib/db/crypto";
 import { UscisApiError } from "@/lib/uscis/client";
 import { checkTrackedCaseNow } from "@/lib/uscis/check-status";
 import { isAuthorizedCronRequest } from "@/lib/auth/cron-auth";
@@ -56,7 +57,12 @@ export async function POST(request: Request) {
 
   let checked = 0;
   let notified = 0;
-  const errors: Array<{ id: string; message: string }> = [];
+  // Round 134 follow-up -- a reviewer asking "prove that 404 is for
+  // EAC1111111111" couldn't be answered from this response alone before:
+  // `id` is only the internal DB row, never shown anywhere else on
+  // screen during the demo. `receiptNumber` closes that gap directly in
+  // the JSON the reviewer is already looking at.
+  const errors: Array<{ id: string; receiptNumber: string; message: string }> = [];
   let stoppedEarly = false;
   let isFirstRow = true;
 
@@ -98,7 +104,7 @@ export async function POST(request: Request) {
               : retryErr instanceof Error
                 ? retryErr.message
                 : String(retryErr);
-          errors.push({ id: row.id, message });
+          errors.push({ id: row.id, receiptNumber: decryptField(row.receiptNumber), message });
           continue;
         }
       }
@@ -108,7 +114,7 @@ export async function POST(request: Request) {
           : err instanceof Error
             ? err.message
             : String(err);
-      errors.push({ id: row.id, message });
+      errors.push({ id: row.id, receiptNumber: decryptField(row.receiptNumber), message });
     }
   }
 

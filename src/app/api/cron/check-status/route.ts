@@ -58,17 +58,50 @@ export async function POST(request: Request) {
   let notified = 0;
   const errors: Array<{ id: string; message: string }> = [];
   let stoppedEarly = false;
+  let isFirstRow = true;
 
   for (const row of rows) {
     if (Date.now() - startedAt >= TIME_BUDGET_MS) {
       stoppedEarly = true;
       break;
     }
+    // Our own TPS cap (rate-limit.ts) counts calls in a rolling 1s bucket
+    // and lets up to 4 through -- but USCIS's real Apigee spike-arrest
+    // enforcement smooths a "5ps" policy to ~1 call every 200ms, not a
+    // flat per-second count. Confirmed live: two calls 156ms apart both
+    // under our 4/s cap still drew a 429 "Spike arrest violation." A flat
+    // floor here matches Apigee's own smoothing instead of just our cap.
+    if (!isFirstRow) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    isFirstRow = false;
     try {
       const { notified: wasNotified } = await checkTrackedCaseNow(row);
       checked++;
       if (wasNotified) notified++;
     } catch (err) {
+      // A 429 is the transient spike-arrest case above, not a real
+      // failure -- one retry after clearing Apigee's smoothing window is
+      // enough to recover without surfacing an error for the rest of this
+      // run (let alone during the live USCIS demo call).
+      if (err instanceof UscisApiError && err.status === 429) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        try {
+          const { notified: wasNotified } = await checkTrackedCaseNow(row);
+          checked++;
+          if (wasNotified) notified++;
+          continue;
+        } catch (retryErr) {
+          const message =
+            retryErr instanceof UscisApiError
+              ? `USCIS ${retryErr.status}: ${retryErr.detail}`
+              : retryErr instanceof Error
+                ? retryErr.message
+                : String(retryErr);
+          errors.push({ id: row.id, message });
+          continue;
+        }
+      }
       const message =
         err instanceof UscisApiError
           ? `USCIS ${err.status}: ${err.detail}`

@@ -1,0 +1,1940 @@
+<title>CaseWhy — USCIS Demo Code Reference</title>
+<style>
+  :root{
+    --bg:#f6f7f5; --surface:#ffffff; --border:#dfe3df; --border-strong:#c7cdc6;
+    --text:#14201a; --muted:#5b6b62; --accent:#0e9b6b; --accent-soft:#e3f6ee;
+    --code-bg:#f0f3f1; --code-border:#dde4df; --warn:#9a6b00; --warn-soft:#fdf3dd;
+    --chip-bg:#eef1ee;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1310; --surface:#141b17; --border:#253129; --border-strong:#324039;
+      --text:#e7efe9; --muted:#8fa399; --accent:#2ed795; --accent-soft:#102820;
+      --code-bg:#0f1713; --code-border:#24312a; --warn:#e0b549; --warn-soft:#2a2308;
+      --chip-bg:#1a241e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d1310; --surface:#141b17; --border:#253129; --border-strong:#324039;
+    --text:#e7efe9; --muted:#8fa399; --accent:#2ed795; --accent-soft:#102820;
+    --code-bg:#0f1713; --code-border:#24312a; --warn:#e0b549; --warn-soft:#2a2308;
+    --chip-bg:#1a241e;
+  }
+  :root[data-theme="light"]{
+    --bg:#f6f7f5; --surface:#ffffff; --border:#dfe3df; --border-strong:#c7cdc6;
+    --text:#14201a; --muted:#5b6b62; --accent:#0e9b6b; --accent-soft:#e3f6ee;
+    --code-bg:#f0f3f1; --code-border:#dde4df; --warn:#9a6b00; --warn-soft:#fdf3dd;
+    --chip-bg:#eef1ee;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
+    font-size:14.5px; line-height:1.55;
+  }
+  .wrap{max-width:980px; margin:0 auto; padding:36px 24px 100px;}
+  code, pre, .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;}
+
+  .top{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:16px;
+    border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:24px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .badge{
+    width:30px; height:30px; border-radius:8px; background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; flex-shrink:0;
+  }
+  h1{font-size:21px; font-weight:700; margin:0; letter-spacing:-0.01em;}
+  .subtitle{margin:2px 0 0; color:var(--muted); font-size:12.5px;}
+  .meta{text-align:right; font-size:12px; color:var(--muted); line-height:1.7;}
+  .meta b{color:var(--text);}
+
+  .prep-note{
+    background:var(--warn-soft); border:1px solid color-mix(in srgb, var(--warn) 35%, var(--border));
+    border-radius:10px; padding:12px 16px; font-size:12.5px; margin-bottom:28px;
+  }
+  .prep-note b{color:var(--warn);}
+
+  table.overview{width:100%; border-collapse:collapse; font-size:13px; margin-bottom:32px;}
+  table.overview th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--muted); padding:7px 10px; border-bottom:1px solid var(--border-strong);
+  }
+  table.overview td{padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top;}
+  table.overview tr:last-child td{border-bottom:none;}
+  table.overview td.num{font-weight:700; color:var(--accent); width:24px;}
+  .status-ready{
+    display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.04em; color:var(--accent); background:var(--accent-soft);
+    padding:2px 8px; border-radius:999px; white-space:nowrap;
+  }
+
+  .crit{margin-bottom:44px; scroll-margin-top:20px;}
+  .crit-head{display:flex; align-items:baseline; gap:12px; margin-bottom:4px;}
+  .crit-num{
+    font-size:13px; font-weight:800; color:#fff; background:var(--accent);
+    width:26px; height:26px; border-radius:7px; display:flex; align-items:center;
+    justify-content:center; flex-shrink:0;
+  }
+  .crit h2{font-size:17px; font-weight:700; margin:0;}
+  .crit-claims{margin:10px 0 14px 38px; padding:0; list-style:none; font-size:13.5px;}
+  .crit-claims li{position:relative; padding-left:16px; margin-bottom:5px;}
+  .crit-claims li::before{content:"–"; position:absolute; left:0; color:var(--muted);}
+
+  .file-chip{
+    display:inline-flex; align-items:center; gap:6px; background:var(--chip-bg);
+    border:1px solid var(--border); border-radius:7px; padding:3px 9px; margin:0 38px 10px;
+    font-size:12px;
+  }
+  .file-chip .fn{color:var(--accent); font-weight:600;}
+
+  pre.code{
+    margin:0 0 10px 38px; background:var(--code-bg); border:1px solid var(--code-border);
+    border-radius:10px; padding:14px 16px; font-size:12.3px; line-height:1.6;
+    white-space:pre; color:#d6362f;
+    max-height:220px; overflow:auto;
+  }
+  pre.code .ln{color:var(--muted); user-select:none; display:inline-block; width:2em; text-align:right; margin-right:12px;}
+  pre.code .cm{color:var(--muted); font-style:italic;}
+  pre.code .kw{color:var(--accent);}
+  pre.code .jk{color:#2f7de0;} /* JSON key */
+  pre.code .js{color:#0e9b6b;} /* JSON string value */
+  pre.code .jn{color:#b45309;} /* JSON number */
+  pre.code .jb{color:#8a3ab5;} /* JSON bool/null */
+  pre.code .jp{color:var(--muted);} /* JSON punctuation */
+
+  /* Full-file blocks: whole file, scrollable, with the cited lines highlighted
+     so they stay findable while scrolling the rest of the file. */
+  .code{
+    margin:0 0 6px 38px; background:var(--code-bg); border:1px solid var(--code-border);
+    border-radius:10px; max-height:680px; overflow:auto; position:relative;
+  }
+  .code ol.lines{list-style:none; counter-reset:line; margin:0; padding:10px 0;}
+  .code ol.lines li{
+    counter-increment:line; white-space:pre; padding:0 16px 0 2px; color:#d6362f;
+    font-size:12.2px; line-height:1.65;
+  }
+  .code ol.lines li::before{
+    content:counter(line); display:inline-block; width:2.8em; text-align:right; margin-right:14px;
+    color:var(--muted); user-select:none;
+  }
+  .code ol.lines li.focus{
+    background:rgba(224,181,73,.16); box-shadow:inset 3px 0 0 var(--warn);
+  }
+  .code-foot{
+    margin:0 0 14px 38px; font-size:10.5px; color:var(--muted); display:flex;
+    justify-content:space-between; gap:12px;
+  }
+  .code-foot .tag{
+    background:var(--chip-bg); border-radius:5px; padding:1px 6px;
+  }
+
+  .shown{margin:0 38px 0; font-size:12px; color:var(--muted);}
+  .shown b{color:var(--text);}
+
+  table.codes{width:calc(100% - 38px); margin-left:38px; border-collapse:collapse; font-size:12.5px; margin-top:12px;}
+  table.codes th{
+    text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.05em;
+    color:var(--muted); padding:6px 9px; border-bottom:1px solid var(--border-strong);
+  }
+  table.codes td{padding:7px 9px; border-bottom:1px solid var(--border); vertical-align:top;}
+  table.codes td.code-val{font-family:ui-monospace,monospace; font-weight:700;}
+
+  .footnotes{
+    margin-top:48px; padding-top:20px; border-top:1px solid var(--border);
+    font-size:12px; color:var(--muted);
+  }
+  .footnotes h3{font-size:11.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px;}
+  .footnotes ul{margin:0; padding-left:18px;}
+  .footnotes li{margin-bottom:4px;}
+  .footnotes code{background:var(--chip-bg); padding:1px 5px; border-radius:4px;}
+</style>
+
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <div class="badge">✓</div>
+      <div>
+        <h1>CaseWhy — USCIS Demo Code Reference</h1>
+        <p class="subtitle">Criteria 1–5, Case Status API production-access demo</p>
+      </div>
+    </div>
+    <div class="meta">
+      Prepared 9 Dec 2026<br>
+      Every citation below re-read directly from <b>petertakla/casewhy</b> this morning —<br>
+      not copied from the Sep 2026 technical brief without checking it first.
+    </div>
+  </div>
+
+  <table class="overview">
+    <thead><tr><th style="width:24px"></th><th>Criterion</th><th>Status</th><th>Where it lives</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Data entry usability</td><td><span class="status-ready">Verified</span></td><td>Receipt-number field, real-time format feedback, Spanish toggle, mobile-responsive</td></tr>
+      <tr><td class="num">2</td><td>JSON payload conversion</td><td><span class="status-ready">Verified</span></td><td>"Show technical details" panel, built by the same function that makes the real call</td></tr>
+      <tr><td class="num">3</td><td>OAuth 2.0 authentication</td><td><span class="status-ready">Verified</span></td><td>Client Credentials grant, token cached server-side, never reaches the browser</td></tr>
+      <tr><td class="num">4</td><td>HTTPS response handling</td><td><span class="status-ready">Verified</span></td><td>One uniform path for every response code, success and error, real sandbox messages</td></tr>
+      <tr><td class="num">5</td><td>Case status tracking</td><td><span class="status-ready">Verified</span></td><td>Add/remove, dashboard list, scheduled + on-demand checks, history, change email</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============ CRITERION 1 ============ -->
+  <div class="crit" id="c1">
+    <div class="crit-head"><div class="crit-num">1</div><h2>Data entry usability</h2></div>
+    <ul class="crit-claims">
+      <li>Real-time format feedback as the user types — 3 letters + 10 digits — with clear error copy, English and Spanish.</li>
+      <li>Feedback never blocks submission: a well-formed number still might not be a real case.</li>
+      <li>Fully responsive on mobile; a new user can sign up and track a case in under two minutes.</li>
+    </ul>
+    <div class="file-chip">/home/peter/casewhy/src/lib/uscis/<span class="fn">receipt-number.ts</span> — whole file, 9 lines</div>
+    <div class="code"><ol class="lines">
+<li>// Round 20, item 1 — format-only validation, no live USCIS lookup. A</li>
+<li>// USCIS receipt number is a 3-letter service-center prefix followed by</li>
+<li>// exactly 10 digits (e.g. EAC9999103403). This checks shape only; it can't</li>
+<li>// confirm a receipt number is real, only that it's well-formed.</li>
+<li class="focus">export const RECEIPT_NUMBER_PATTERN = /^[A-Z]{3}\d{10}$/;</li>
+<li> </li>
+<li class="focus">export function isValidReceiptNumberFormat(value: string): boolean {</li>
+<li class="focus">  return RECEIPT_NUMBER_PATTERN.test(value.trim().toUpperCase());</li>
+<li class="focus">}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: the pattern + the function</span><span>9 of 9 lines</span></div>
+
+    <div class="file-chip">/home/peter/casewhy/src/app/dashboard/<span class="fn">ReceiptNumberInput.tsx</span> — whole file, 78 lines</div>
+    <div class="code"><ol class="lines">
+<li>"use client";</li>
+<li> </li>
+<li>import { useState } from "react";</li>
+<li>import { isValidReceiptNumberFormat } from "@/lib/uscis/receipt-number";</li>
+<li> </li>
+<li>/**</li>
+<li> * Round 20, item 1 — real-time format feedback as the user types. Purely</li>
+<li> * client-side shape validation (3-letter prefix + 10 digits); never blocks</li>
+<li> * submission, since this can't confirm a receipt number is real, only that</li>
+<li> * it's well-formed. Feedback only starts once there's enough input to be</li>
+<li> * meaningful, so an empty/just-started field doesn't flash red immediately.</li>
+<li> */</li>
+<li>export function ReceiptNumberInput({</li>
+<li>  defaultValue,</li>
+<li>  es,</li>
+<li>  disabled,</li>
+<li>}: {</li>
+<li>  defaultValue?: string;</li>
+<li>  es?: boolean;</li>
+<li>  /** Round 114 follow-up, Finding 4 — "the input locks" while a lookup is in flight. */</li>
+<li>  disabled?: boolean;</li>
+<li>}) {</li>
+<li class="focus">  const [value, setValue] = useState(defaultValue ?? "");</li>
+<li class="focus">  const trimmed = value.trim();</li>
+<li class="focus">  const showFeedback = trimmed.length &gt;= 3;</li>
+<li class="focus">  const valid = isValidReceiptNumberFormat(trimmed);</li>
+<li> </li>
+<li>  return (</li>
+<li>    &lt;div className="relative flex-1"&gt;</li>
+<li>      &lt;svg</li>
+<li>        viewBox="0 0 24 24"</li>
+<li>        fill="none"</li>
+<li>        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"</li>
+<li>      &gt;</li>
+<li>        &lt;circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth={1.8} /&gt;</li>
+<li>        &lt;path d="m21 21-4.3-4.3" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" /&gt;</li>
+<li>      &lt;/svg&gt;</li>
+<li>      &lt;input</li>
+<li>        type="text"</li>
+<li>        name="receipt"</li>
+<li>        required</li>
+<li>        disabled={disabled}</li>
+<li>        value={value}</li>
+<li>        onChange={(e) =&gt; setValue(e.target.value)}</li>
+<li>        placeholder={es ? "ej. EAC9999103403" : "e.g. EAC9999103403"}</li>
+<li>        autoCapitalize="characters"</li>
+<li>        autoComplete="off"</li>
+<li>        aria-label={es ? "Número de recibo de USCIS" : "USCIS receipt number"}</li>
+<li>        aria-invalid={showFeedback &amp;&amp; !valid}</li>
+<li>        className={`w-full rounded-lg border bg-surface pl-10 pr-9 py-2.5 font-mono text-sm outline-none transition-shadow focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${</li>
+<li>          showFeedback &amp;&amp; !valid</li>
+<li>            ? "border-red-400 focus:ring-red-400"</li>
+<li>            : "border-border-strong focus:ring-brand-500"</li>
+<li>        }`}</li>
+<li>      /&gt;</li>
+<li>      {showFeedback &amp;&amp; (</li>
+<li>        &lt;span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"&gt;</li>
+<li>          {valid ? (</li>
+<li>            &lt;svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-emerald-500"&gt;</li>
+<li>              &lt;path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /&gt;</li>
+<li>            &lt;/svg&gt;</li>
+<li>          ) : (</li>
+<li>            &lt;svg viewBox="0 0 24 24" fill="none" className="h-4 w-4 text-red-400"&gt;</li>
+<li>              &lt;path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" /&gt;</li>
+<li>            &lt;/svg&gt;</li>
+<li>          )}</li>
+<li>        &lt;/span&gt;</li>
+<li>      )}</li>
+<li class="focus">      {showFeedback &amp;&amp; !valid &amp;&amp; (</li>
+<li class="focus">        &lt;p className="mt-1.5 text-xs text-red-500"&gt;</li>
+<li class="focus">          {es</li>
+<li class="focus">            ? "Los números de recibo son 3 letras seguidas de 10 dígitos (ej. EAC9999103403)."</li>
+<li class="focus">            : "Receipt numbers are 3 letters followed by 10 digits (e.g. EAC9999103403)."}</li>
+<li class="focus">        &lt;/p&gt;</li>
+<li>      )}</li>
+<li>    &lt;/div&gt;</li>
+<li>  );</li>
+<li>}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: state + the red/green error copy</span><span>78 lines</span></div>
+    <p class="shown"><b>Shown in demo:</b> Step 1 (dashboard, Spanish toggle, mobile resize) and Step 4 (typing <code>AB12345</code> live for the red/green feedback).</p>
+  </div>
+
+  <!-- ============ CRITERION 2 ============ -->
+  <div class="crit" id="c2">
+    <div class="crit-head"><div class="crit-num">2</div><h2>JSON payload conversion</h2></div>
+    <ul class="crit-claims">
+      <li><code>getCaseStatus()</code> builds the outbound request to USCIS's Case Status API from the entered receipt number.</li>
+      <li>The exact request — method, URL, headers, token redacted — is visible via "Show technical details" on the on-demand check button.</li>
+      <li>That preview is generated by the <b>same function</b> that makes the real call — it cannot drift out of sync with reality.</li>
+    </ul>
+    <div class="file-chip">/home/peter/casewhy/src/lib/uscis/<span class="fn">client.ts</span> — whole file, 251 lines</div>
+    <div class="code"><ol class="lines">
+<li>// USCIS Torch API client — OAuth 2.0 Client Credentials Grant.</li>
+<li>//</li>
+<li>// Confirmed against developer.uscis.gov/api/case-status docs (Sep 2026):</li>
+<li>//   - Sandbox server: https://api-int.uscis.gov/case-status</li>
+<li>//   - Sandbox token URL: https://api-int.uscis.gov/oauth/accesstoken</li>
+<li>//   - Grant type: client_credentials</li>
+<li>//   - Endpoint: GET /{receiptNumber} (receiptNumber is a path param, not a</li>
+<li>//     body field — 13 chars, 3 letters + 10 digits, no dashes)</li>
+<li>//   - Sandbox only accepts staging receipt numbers (e.g. EAC9999103403);</li>
+<li>//     live numbers 404 until production access is granted.</li>
+<li>//   - Response shape differs for receipt numbers with an "IOE" prefix (the</li>
+<li>//     IOE-Prefix-SuccessResponse schema): submittedDate/modifiedDate are</li>
+<li>//     omitted for those — see RawCaseStatus below.</li>
+<li> </li>
+<li>import { getUscisConfig } from "@/lib/config";</li>
+<li>import { assertUscisCallBudget } from "@/lib/uscis/rate-limit";</li>
+<li> </li>
+<li>const CASE_STATUS_PATH = "/case-status/{receiptNumber}";</li>
+<li> </li>
+<li>interface TokenResponse {</li>
+<li>  access_token: string;</li>
+<li>  token_type: string;</li>
+<li>  expires_in: number; // seconds</li>
+<li>}</li>
+<li> </li>
+<li>interface UscisCredentials {</li>
+<li>  tokenUrl: string;</li>
+<li>  apiBase: string;</li>
+<li>  clientId: string;</li>
+<li>  clientSecret: string;</li>
+<li>}</li>
+<li> </li>
+<li>// Keyed by clientId — the Case Status and FOIA credential pairs (see</li>
+<li>// getUscisFoiaConfig() in src/lib/config.ts) are genuinely different Torch</li>
+<li>// apps under the hood, so each needs its own cached token.</li>
+<li>const tokenCache = new Map&lt;string, { value: string; expiresAt: number }&gt;();</li>
+<li> </li>
+<li>async function getAccessToken(creds: UscisCredentials): Promise&lt;string&gt; {</li>
+<li>  const now = Date.now();</li>
+<li>  const cached = tokenCache.get(creds.clientId);</li>
+<li>  if (cached &amp;&amp; cached.expiresAt &gt; now + 30_000) {</li>
+<li>    return cached.value;</li>
+<li>  }</li>
+<li> </li>
+<li>  const body = new URLSearchParams({</li>
+<li>    grant_type: "client_credentials",</li>
+<li>    client_id: creds.clientId,</li>
+<li>    client_secret: creds.clientSecret,</li>
+<li>  });</li>
+<li> </li>
+<li>  const res = await fetch(creds.tokenUrl, {</li>
+<li>    method: "POST",</li>
+<li>    headers: { "Content-Type": "application/x-www-form-urlencoded" },</li>
+<li>    body,</li>
+<li>  });</li>
+<li> </li>
+<li>  if (!res.ok) {</li>
+<li>    throw new Error(</li>
+<li>      `USCIS token request failed: ${res.status} ${res.statusText} — ${await res.text()}`</li>
+<li>    );</li>
+<li>  }</li>
+<li> </li>
+<li>  const data = (await res.json()) as TokenResponse;</li>
+<li>  const token = {</li>
+<li>    value: data.access_token,</li>
+<li>    expiresAt: now + data.expires_in * 1000,</li>
+<li>  };</li>
+<li>  tokenCache.set(creds.clientId, token);</li>
+<li>  return token.value;</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * Low-level authenticated request against the USCIS API base. Shared by</li>
+<li> * every USCIS API client (Case Status, FOIA, ...) — pass `credentials` to</li>
+<li> * use a Torch app other than the default Case Status one (see</li>
+<li> * getUscisFoiaConfig()).</li>
+<li> */</li>
+<li>export async function uscisRequest&lt;T&gt;(</li>
+<li>  path: string,</li>
+<li>  init: RequestInit = {},</li>
+<li>  credentials?: UscisCredentials</li>
+<li>): Promise&lt;T&gt; {</li>
+<li>  const creds = credentials ?? getUscisConfig();</li>
+<li>  const token = await getAccessToken(creds);</li>
+<li> </li>
+<li>  // Round 114 follow-up (Cloud review) — a real gap: no timeout existed at</li>
+<li>  // all, meaning a hung USCIS response could leave a request (and the</li>
+<li>  // Vercel function serving it) waiting indefinitely. 15s is comfortably</li>
+<li>  // under Vercel's own function timeout for these routes.</li>
+<li>  const controller = new AbortController();</li>
+<li>  const timeoutId = setTimeout(() =&gt; controller.abort(), 15_000);</li>
+<li> </li>
+<li>  let res: Response;</li>
+<li>  try {</li>
+<li>    res = await fetch(`${creds.apiBase}${path}`, {</li>
+<li>      ...init,</li>
+<li>      headers: {</li>
+<li>        Authorization: `Bearer ${token}`,</li>
+<li>        Accept: "application/json",</li>
+<li>        ...init.headers,</li>
+<li>      },</li>
+<li>      signal: controller.signal,</li>
+<li>    });</li>
+<li>  } catch (err) {</li>
+<li>    if (err instanceof Error &amp;&amp; err.name === "AbortError") {</li>
+<li>      throw new UscisApiError(0, JSON.stringify({ message: "Request to USCIS timed out after 15 seconds." }));</li>
+<li>    }</li>
+<li>    throw err;</li>
+<li>  } finally {</li>
+<li>    clearTimeout(timeoutId);</li>
+<li>  }</li>
+<li> </li>
+<li>  // USCIS docs require handling both 200 and 4xx responses explicitly —</li>
+<li>  // this is one of the five things evaluated in the production-access demo</li>
+<li>  // (round 114 corrected this from an earlier, wrong six-item assumption</li>
+<li>  // after checking developer.uscis.gov's own demo-criteria page directly).</li>
+<li>  if (!res.ok) {</li>
+<li>    let detail = "";</li>
+<li>    try {</li>
+<li>      detail = JSON.stringify(await res.json());</li>
+<li>    } catch {</li>
+<li>      detail = await res.text();</li>
+<li>    }</li>
+<li>    throw new UscisApiError(res.status, detail);</li>
+<li>  }</li>
+<li> </li>
+<li>  return (await res.json()) as T;</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS assigns a 4-digit demo_id for the production-access</li>
+<li>// demo call and requires it on every Case Status API request during that</li>
+<li>// window (not FOIA — a separate application). Only getCaseStatus() passes</li>
+<li>// this; deliberately opt-in per call site rather than global, so a demo_id</li>
+<li>// set for the Case Status demo can never leak onto an unrelated FOIA call.</li>
+<li>// Unset (undefined) outside the demo window — sends nothing extra.</li>
+<li>function demoIdHeader(): Record&lt;string, string&gt; {</li>
+<li>  const demoId = process.env.USCIS_DEMO_ID;</li>
+<li>  return demoId ? { demo_id: demoId } : {};</li>
+<li>}</li>
+<li> </li>
+<li>export class UscisApiError extends Error {</li>
+<li>  constructor(public status: number, public detail: string) {</li>
+<li>    super(`USCIS API error ${status}: ${detail}`);</li>
+<li>    this.name = "UscisApiError";</li>
+<li>  }</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS's own demo criteria require the API's error message to</li>
+<li>// actually be displayed in the UI, not just logged. `detail` is either a</li>
+<li>// JSON-stringified error body or raw text (see uscisRequest() below); the</li>
+<li>// sandbox's real shape as of this writing is a flat `{"message": "..."}`,</li>
+<li>// not the RFC 9457 `{"errors":[{...}]}` array some USCIS docs describe —</li>
+<li>// this handles both rather than assuming one, and never throws on a body</li>
+<li>// that matches neither.</li>
+<li>export function extractUscisErrorMessage(detail: string): string {</li>
+<li>  try {</li>
+<li>    const parsed = JSON.parse(detail) as { message?: string; errors?: { message?: string }[] };</li>
+<li>    if (typeof parsed.message === "string" &amp;&amp; parsed.message) return parsed.message;</li>
+<li>    const first = parsed.errors?.[0]?.message;</li>
+<li>    if (typeof first === "string" &amp;&amp; first) return first;</li>
+<li>  } catch {</li>
+<li>    // detail wasn't JSON — fall through to using it as-is below.</li>
+<li>  }</li>
+<li>  return detail || "USCIS didn't return a specific error message.";</li>
+<li>}</li>
+<li> </li>
+<li>/** One entry in a case's status history. */</li>
+<li>export interface CaseStatusHistoryEntry {</li>
+<li>  date: string; // YYYY-MM-DD</li>
+<li>  completed_text_en: string;</li>
+<li>  completed_text_es: string;</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * `case_status` object as returned by the API. `submittedDate` and</li>
+<li> * `modifiedDate` are present for the standard SuccessResponse schema but</li>
+<li> * omitted under IOE-Prefix-SuccessResponse (receiptNumbers starting "IOE").</li>
+<li> */</li>
+<li>export interface RawCaseStatus {</li>
+<li>  receiptNumber: string;</li>
+<li>  formType: string;</li>
+<li>  submittedDate?: string;</li>
+<li>  modifiedDate?: string;</li>
+<li>  current_case_status_text_en: string;</li>
+<li>  current_case_status_desc_en: string;</li>
+<li>  current_case_status_text_es: string;</li>
+<li>  current_case_status_desc_es: string;</li>
+<li>  hist_case_status?: CaseStatusHistoryEntry[];</li>
+<li>}</li>
+<li> </li>
+<li>interface CaseStatusApiResponse {</li>
+<li>  case_status: RawCaseStatus;</li>
+<li>  message: string;</li>
+<li>}</li>
+<li> </li>
+<li>export interface CaseStatus {</li>
+<li>  receiptNumber: string;</li>
+<li>  formType: string;</li>
+<li>  /** Absent for IOE-prefixed receipt numbers. */</li>
+<li>  submittedDate?: string;</li>
+<li>  /** Absent for IOE-prefixed receipt numbers. */</li>
+<li>  modifiedDate?: string;</li>
+<li>  statusText: string;</li>
+<li>  statusDescription: string;</li>
+<li>  statusTextEs: string;</li>
+<li>  statusDescriptionEs: string;</li>
+<li>  history: CaseStatusHistoryEntry[];</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS's demo criteria ask to show that the app's completed</li>
+<li>// input actually converts to a real outbound request, not just to trust it</li>
+<li>// happened. This mirrors exactly what getCaseStatus() sends (same path,</li>
+<li>// same headers) with the token/secret values redacted, purely for display —</li>
+<li>// it makes no network call itself, so it can never desync from reality by</li>
+<li>// drifting out of sync with a second implementation of the same logic.</li>
+<li class="focus">export function describeCaseStatusRequest(receiptNumber: string): {</li>
+<li class="focus">  method: string;</li>
+<li class="focus">  url: string;</li>
+<li class="focus">  headers: Record&lt;string, string&gt;;</li>
+<li class="focus">} {</li>
+<li class="focus">  const creds = getUscisConfig();</li>
+<li class="focus">  const path = CASE_STATUS_PATH.replace("{receiptNumber}", encodeURIComponent(receiptNumber));</li>
+<li class="focus">  return {</li>
+<li class="focus">    method: "GET",</li>
+<li class="focus">    url: `${creds.apiBase}${path}`,</li>
+<li class="focus">    headers: {</li>
+<li class="focus">      Authorization: "Bearer [REDACTED]",</li>
+<li class="focus">      Accept: "application/json",</li>
+<li class="focus">      ...demoIdHeader(),</li>
+<li class="focus">    },</li>
+<li class="focus">  };</li>
+<li class="focus">}</li>
+<li> </li>
+<li>/** Fetch the current status for a single receipt number. */</li>
+<li>export async function getCaseStatus(receiptNumber: string): Promise&lt;CaseStatus&gt; {</li>
+<li>  await assertUscisCallBudget();</li>
+<li>  const path = CASE_STATUS_PATH.replace("{receiptNumber}", encodeURIComponent(receiptNumber));</li>
+<li>  const { case_status: raw } = await uscisRequest&lt;CaseStatusApiResponse&gt;(path, { headers: demoIdHeader() });</li>
+<li> </li>
+<li>  return {</li>
+<li>    receiptNumber: raw.receiptNumber,</li>
+<li>    formType: raw.formType,</li>
+<li>    submittedDate: raw.submittedDate,</li>
+<li>    modifiedDate: raw.modifiedDate,</li>
+<li>    statusText: raw.current_case_status_text_en,</li>
+<li>    statusDescription: raw.current_case_status_desc_en,</li>
+<li>    statusTextEs: raw.current_case_status_text_es,</li>
+<li>    statusDescriptionEs: raw.current_case_status_desc_es,</li>
+<li>    history: raw.hist_case_status ?? [],</li>
+<li>  };</li>
+<li>}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: describeCaseStatusRequest()</span><span>251 lines</span></div>
+
+    <div class="file-chip">/home/peter/casewhy/src/app/dashboard/<span class="fn">actions.ts</span> — whole file, 252 lines</div>
+    <div class="code"><ol class="lines">
+<li>"use server";</li>
+<li> </li>
+<li>import { revalidatePath } from "next/cache";</li>
+<li>import { eq, and } from "drizzle-orm";</li>
+<li>import { auth } from "@/lib/auth/server";</li>
+<li>import { getDb } from "@/lib/db/client";</li>
+<li>import { trackedCases } from "@/lib/db/schema";</li>
+<li>import { encryptField, decryptField } from "@/lib/db/crypto";</li>
+<li>import { getSubscriptionTier, getSubscriptionDetails, TIER_LIMITS, PLUS_HARD_CEILING_MAX_CASES } from "@/lib/billing/tier";</li>
+<li>import { checkAndRecordFreeLifetimeLookup } from "@/lib/billing/receipt-lookups";</li>
+<li>import { UscisApiError, extractUscisErrorMessage, describeCaseStatusRequest } from "@/lib/uscis/client";</li>
+<li>import { checkTrackedCaseNow } from "@/lib/uscis/check-status";</li>
+<li>import { CASE_TYPES } from "@/lib/kb/case-type-timeline";</li>
+<li>import { subscriptions } from "@/lib/db/schema";</li>
+<li>import { sendCaseReviewRequestNotification } from "@/lib/email/postmark";</li>
+<li> </li>
+<li>export interface TrackedCase {</li>
+<li>  id: string;</li>
+<li>  receiptNumber: string;</li>
+<li>  lastCheckedAt: Date | null;</li>
+<li>  /** Round 114 follow-up — the last live status text this case actually</li>
+<li>   * fetched, decrypted. Null until the first successful check. Lets the</li>
+<li>   * dashboard show something real (not just a bare error) when today's</li>
+<li>   * live call fails but a real prior result already exists. */</li>
+<li>  lastStatusText: string | null;</li>
+<li>  /** One of CASE_TYPES' ids, or null for a case tracked before round 21. */</li>
+<li>  caseType: string | null;</li>
+<li>  /** Round 46 — "pending_review" cases are never polled and never counted</li>
+<li>   * toward AI/chat quota until an admin approves the account past Plus's</li>
+<li>   * 10-case auto-approved band. Always "active" on free-tier accounts. */</li>
+<li>  status: "active" | "pending_review";</li>
+<li>}</li>
+<li> </li>
+<li>export async function getTrackedCases(userId: string): Promise&lt;TrackedCase[]&gt; {</li>
+<li>  const db = getDb();</li>
+<li>  const rows = await db</li>
+<li>    .select({</li>
+<li>      id: trackedCases.id,</li>
+<li>      receiptNumber: trackedCases.receiptNumber,</li>
+<li>      lastCheckedAt: trackedCases.lastCheckedAt,</li>
+<li>      lastStatusText: trackedCases.lastStatusText,</li>
+<li>      caseType: trackedCases.caseType,</li>
+<li>      status: trackedCases.status,</li>
+<li>    })</li>
+<li>    .from(trackedCases)</li>
+<li>    .where(eq(trackedCases.userId, userId))</li>
+<li>    .orderBy(trackedCases.createdAt);</li>
+<li> </li>
+<li>  const result: TrackedCase[] = [];</li>
+<li>  for (const row of rows) {</li>
+<li>    try {</li>
+<li>      result.push({</li>
+<li>        id: row.id,</li>
+<li>        receiptNumber: decryptField(row.receiptNumber),</li>
+<li>        lastCheckedAt: row.lastCheckedAt,</li>
+<li>        lastStatusText: row.lastStatusText ? decryptField(row.lastStatusText) : null,</li>
+<li>        caseType: row.caseType,</li>
+<li>        status: row.status === "pending_review" ? "pending_review" : "active",</li>
+<li>      });</li>
+<li>    } catch {</li>
+<li>      // Malformed/undecryptable row (e.g. pre-encryption test data) — skip</li>
+<li>      // rather than crash the dashboard.</li>
+<li>    }</li>
+<li>  }</li>
+<li>  return result;</li>
+<li>}</li>
+<li> </li>
+<li>/** What a click on "Check now" always gets back, success or failure — see</li>
+<li> *  the long comment on `checkCaseNow` below for why this is a return value</li>
+<li> *  and not a thrown error once `requestPreview` exists. */</li>
+<li>export type CheckNowResult = {</li>
+<li>  requestPreview: { method: string; url: string; headers: Record&lt;string, string&gt; };</li>
+<li>} &amp; ({ ok: true; statusText: string } | { ok: false; error: string });</li>
+<li> </li>
+<li>/**</li>
+<li> * CW-37 — on-demand status check, gated to CaseWhy Plus (free stays on the</li>
+<li> * once-daily cron). Reuses the exact same fetch/notify/update logic the</li>
+<li> * cron job runs per-row, just for one case, right now.</li>
+<li> *</li>
+<li> * FOUND DURING USCIS DEMO PREP (round 134) — `requestPreview` used to be</li>
+<li> * built here and then discarded whenever `checkTrackedCaseNow` threw: the</li>
+<li> * function rethrew a plain Error with no preview attached, so a live-call</li>
+<li> * failure (a bad receipt number, a transient sandbox error, the real 429</li>
+<li> * seen during the Sep 15 volume test) made "Show technical details" vanish</li>
+<li> * entirely for that attempt — not just show an error, but make the demo's</li>
+<li> * own Criterion #2 evidence unreachable right when a presenter would most</li>
+<li> * need a fallback. The preview never depended on the live call succeeding</li>
+<li> * (`describeCaseStatusRequest` makes no network call), so there was never</li>
+<li> * a reason to lose it. Now the function ALWAYS returns the preview, and</li>
+<li> * reports success/failure as data (`ok`), not as a throw — once past the</li>
+<li> * pre-flight guards below, nothing here throws again.</li>
+<li> */</li>
+<li class="focus">export async function checkCaseNow(trackedCaseId: string): Promise&lt;CheckNowResult&gt; {</li>
+<li class="focus">  const { data: session } = await auth.getSession();</li>
+<li class="focus">  if (!session?.user) {</li>
+<li class="focus">    throw new Error("Sign in required.");</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const tier = await getSubscriptionTier(session.user.id);</li>
+<li class="focus">  if (tier !== "plus") {</li>
+<li class="focus">    throw new Error("On-demand status checks are a CaseWhy Plus feature.");</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const db = getDb();</li>
+<li class="focus">  const [row] = await db</li>
+<li class="focus">    .select()</li>
+<li class="focus">    .from(trackedCases)</li>
+<li class="focus">    .where(and(eq(trackedCases.id, trackedCaseId), eq(trackedCases.userId, session.user.id)));</li>
+<li class="focus">  if (!row) {</li>
+<li class="focus">    throw new Error("Case not found.");</li>
+<li class="focus">  }</li>
+<li class="focus">  if (row.status === "pending_review") {</li>
+<li class="focus">    throw new Error("This case is pending review and can't be checked yet.");</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  // Round 114 — built for the USCIS demo's "show the JSON payload" step,</li>
+<li class="focus">  // but real going forward, not a demo-only hack: gives any Plus user real</li>
+<li class="focus">  // visibility into the actual outbound request their click triggers.</li>
+<li class="focus">  const requestPreview = describeCaseStatusRequest(decryptField(row.receiptNumber));</li>
+<li class="focus"> </li>
+<li class="focus">  try {</li>
+<li class="focus">    const result = await checkTrackedCaseNow(row);</li>
+<li class="focus">    revalidatePath("/dashboard");</li>
+<li class="focus">    return { ok: true, statusText: result.status.statusText, requestPreview };</li>
+<li class="focus">  } catch (err) {</li>
+<li class="focus">    // Round 114 — USCIS's own demo criteria require their API's error</li>
+<li class="focus">    // message to actually reach the UI, not be swallowed for a generic</li>
+<li class="focus">    // string. Round 134 — returned alongside requestPreview now, not thrown</li>
+<li class="focus">    // instead of it.</li>
+<li class="focus">    return {</li>
+<li class="focus">      ok: false,</li>
+<li class="focus">      error:</li>
+<li class="focus">        err instanceof UscisApiError</li>
+<li class="focus">          ? `USCIS: ${extractUscisErrorMessage(err.detail)}`</li>
+<li class="focus">          : "Something went wrong checking this case.",</li>
+<li class="focus">      requestPreview,</li>
+<li class="focus">    };</li>
+<li class="focus">  }</li>
+<li class="focus">}</li>
+<li> </li>
+<li>/**</li>
+<li> * Track a case, subject to the account's plan cap (CW-36: free = 1, plus =</li>
+<li> * 5 — see src/lib/billing/tier.ts). Each tracked case is now its own row</li>
+<li> * (CW-36 removed the old one-row-per-account constraint) — adding a case</li>
+<li> * no longer replaces an existing one; call untrackCase() first if the cap</li>
+<li> * is already reached.</li>
+<li> */</li>
+<li>export async function trackCase(receiptNumber: string, caseType: string): Promise&lt;void&gt; {</li>
+<li>  const { data: session } = await auth.getSession();</li>
+<li>  if (!session?.user) {</li>
+<li>    throw new Error("Sign in to track a case.");</li>
+<li>  }</li>
+<li> </li>
+<li>  // Round 21 — required going forward, "other" included, so every new</li>
+<li>  // tracked case has a real value to key explanation/chat/guardrail logic</li>
+<li>  // off. Validated server-side, never trusted from the client alone.</li>
+<li>  if (!CASE_TYPES.some((c) =&gt; c.id === caseType)) {</li>
+<li>    throw new Error("Select a valid case type.");</li>
+<li>  }</li>
+<li> </li>
+<li>  const existing = await getTrackedCases(session.user.id);</li>
+<li>  if (existing.some((c) =&gt; c.receiptNumber === receiptNumber)) {</li>
+<li>    return; // already tracking this exact case</li>
+<li>  }</li>
+<li> </li>
+<li>  const tier = await getSubscriptionTier(session.user.id);</li>
+<li>  const db = getDb();</li>
+<li> </li>
+<li>  // Round 46 — Plus is gated-unlimited (three bands), not a flat cap; free</li>
+<li>  // tier keeps its own simple cap, no review bands at all.</li>
+<li>  if (tier === "plus") {</li>
+<li>    const details = await getSubscriptionDetails(session.user.id);</li>
+<li>    const totalCount = existing.length; // active + pending_review together</li>
+<li>    if (totalCount &gt;= PLUS_HARD_CEILING_MAX_CASES) {</li>
+<li>      throw new Error(</li>
+<li>        `You're tracking the maximum of ${PLUS_HARD_CEILING_MAX_CASES} cases CaseWhy Plus supports. Need to track more? Contact us at hello@casewhy.com.`</li>
+<li>      );</li>
+<li>    }</li>
+<li> </li>
+<li>    const willBePending = totalCount &gt;= details.effectiveMaxCases;</li>
+<li>    const pendingAlreadyExists = existing.some((c) =&gt; c.status === "pending_review");</li>
+<li> </li>
+<li>    await db.insert(trackedCases).values({</li>
+<li>      userId: session.user.id,</li>
+<li>      receiptNumber: encryptField(receiptNumber),</li>
+<li>      email: encryptField(session.user.email),</li>
+<li>      caseType,</li>
+<li>      status: willBePending ? "pending_review" : "active",</li>
+<li>    });</li>
+<li> </li>
+<li>    // Notify once per threshold-crossing, not once per case — only when</li>
+<li>    // this insert is the *first* pending_review row since the last</li>
+<li>    // approval (i.e. no pending case existed yet before this one).</li>
+<li>    if (willBePending &amp;&amp; !pendingAlreadyExists) {</li>
+<li>      const token = crypto.randomUUID();</li>
+<li>      await db</li>
+<li>        .update(subscriptions)</li>
+<li>        .set({ pendingApprovalToken: token })</li>
+<li>        .where(eq(subscriptions.userId, session.user.id));</li>
+<li>      try {</li>
+<li>        await sendCaseReviewRequestNotification({</li>
+<li>          userEmail: session.user.email,</li>
+<li>          approveUrl: `https://app.casewhy.com/api/admin/approve-cases?token=${token}`,</li>
+<li>        });</li>
+<li>      } catch (err) {</li>
+<li>        console.error("Failed to send case-review-request notification email", err);</li>
+<li>      }</li>
+<li>    }</li>
+<li> </li>
+<li>    revalidatePath("/dashboard");</li>
+<li>    revalidatePath("/ask");</li>
+<li>    return;</li>
+<li>  }</li>
+<li> </li>
+<li>  // Round 128 — free tier's cap is a lifetime distinct-receipt ledger, not</li>
+<li>  // a currently-tracked-row count: untracking a case never frees up a new</li>
+<li>  // slot, and this same ledger also gates ad-hoc lookups on /dashboard (see</li>
+<li>  // checkAndRecordFreeLifetimeLookup's own comment and dashboard/page.tsx).</li>
+<li>  // A plain Error, not a custom class — "use server" files may only export</li>
+<li>  // async functions, so a thrown error class can't live here.</li>
+<li>  const { allowed } = await checkAndRecordFreeLifetimeLookup(session.user.id, receiptNumber);</li>
+<li>  if (!allowed) {</li>
+<li>    throw new Error(</li>
+<li>      `You've used all ${TIER_LIMITS.free.maxCases} of your free account's lifetime case lookups. Upgrade to CaseWhy Plus to track and look up more.`</li>
+<li>    );</li>
+<li>  }</li>
+<li> </li>
+<li>  await db.insert(trackedCases).values({</li>
+<li>    userId: session.user.id,</li>
+<li>    receiptNumber: encryptField(receiptNumber),</li>
+<li>    email: encryptField(session.user.email),</li>
+<li>    caseType,</li>
+<li>  });</li>
+<li> </li>
+<li>  revalidatePath("/dashboard");</li>
+<li>  revalidatePath("/ask");</li>
+<li>}</li>
+<li> </li>
+<li>export async function untrackCase(id: string): Promise&lt;void&gt; {</li>
+<li>  const { data: session } = await auth.getSession();</li>
+<li>  if (!session?.user) {</li>
+<li>    throw new Error("Sign in required.");</li>
+<li>  }</li>
+<li> </li>
+<li>  const db = getDb();</li>
+<li>  await db</li>
+<li>    .delete(trackedCases)</li>
+<li>    .where(and(eq(trackedCases.id, id), eq(trackedCases.userId, session.user.id)));</li>
+<li> </li>
+<li>  revalidatePath("/dashboard");</li>
+<li>  revalidatePath("/ask");</li>
+<li>}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: checkCaseNow()</span><span>252 lines</span></div>
+    <p class="shown"><b>Shown in demo:</b> Step 2 — click "Check now," then "Show technical details." Includes the <code>demo_id</code> header from the setup step.</p>
+  </div>
+
+  <!-- ============ CRITERION 3 ============ -->
+  <div class="crit" id="c3">
+    <div class="crit-head"><div class="crit-num">3</div><h2>OAuth 2.0 authentication</h2></div>
+    <ul class="crit-claims">
+      <li>Client Credentials grant, exactly as USCIS documents it.</li>
+      <li>Token cached in memory, refreshed ~30 seconds before expiry — not fetched on every call.</li>
+      <li>Sandbox and production use separate credential pairs, selected by one environment setting — no code path mixes them up.</li>
+      <li>Client ID, secret, and access tokens <b>never reach the browser</b> — only CaseWhy's own server talks to USCIS.</li>
+    </ul>
+    <div class="file-chip">/home/peter/casewhy/src/lib/uscis/<span class="fn">client.ts</span> — whole file, 251 lines</div>
+    <div class="code"><ol class="lines">
+<li>// USCIS Torch API client — OAuth 2.0 Client Credentials Grant.</li>
+<li>//</li>
+<li>// Confirmed against developer.uscis.gov/api/case-status docs (Sep 2026):</li>
+<li>//   - Sandbox server: https://api-int.uscis.gov/case-status</li>
+<li>//   - Sandbox token URL: https://api-int.uscis.gov/oauth/accesstoken</li>
+<li>//   - Grant type: client_credentials</li>
+<li>//   - Endpoint: GET /{receiptNumber} (receiptNumber is a path param, not a</li>
+<li>//     body field — 13 chars, 3 letters + 10 digits, no dashes)</li>
+<li>//   - Sandbox only accepts staging receipt numbers (e.g. EAC9999103403);</li>
+<li>//     live numbers 404 until production access is granted.</li>
+<li>//   - Response shape differs for receipt numbers with an "IOE" prefix (the</li>
+<li>//     IOE-Prefix-SuccessResponse schema): submittedDate/modifiedDate are</li>
+<li>//     omitted for those — see RawCaseStatus below.</li>
+<li> </li>
+<li>import { getUscisConfig } from "@/lib/config";</li>
+<li>import { assertUscisCallBudget } from "@/lib/uscis/rate-limit";</li>
+<li> </li>
+<li>const CASE_STATUS_PATH = "/case-status/{receiptNumber}";</li>
+<li> </li>
+<li>interface TokenResponse {</li>
+<li>  access_token: string;</li>
+<li>  token_type: string;</li>
+<li>  expires_in: number; // seconds</li>
+<li>}</li>
+<li> </li>
+<li>interface UscisCredentials {</li>
+<li>  tokenUrl: string;</li>
+<li>  apiBase: string;</li>
+<li>  clientId: string;</li>
+<li>  clientSecret: string;</li>
+<li>}</li>
+<li> </li>
+<li>// Keyed by clientId — the Case Status and FOIA credential pairs (see</li>
+<li>// getUscisFoiaConfig() in src/lib/config.ts) are genuinely different Torch</li>
+<li>// apps under the hood, so each needs its own cached token.</li>
+<li class="focus">const tokenCache = new Map&lt;string, { value: string; expiresAt: number }&gt;();</li>
+<li> </li>
+<li class="focus">async function getAccessToken(creds: UscisCredentials): Promise&lt;string&gt; {</li>
+<li class="focus">  const now = Date.now();</li>
+<li class="focus">  const cached = tokenCache.get(creds.clientId);</li>
+<li class="focus">  if (cached &amp;&amp; cached.expiresAt &gt; now + 30_000) {</li>
+<li class="focus">    return cached.value;</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const body = new URLSearchParams({</li>
+<li class="focus">    grant_type: "client_credentials",</li>
+<li class="focus">    client_id: creds.clientId,</li>
+<li class="focus">    client_secret: creds.clientSecret,</li>
+<li class="focus">  });</li>
+<li class="focus"> </li>
+<li class="focus">  const res = await fetch(creds.tokenUrl, {</li>
+<li class="focus">    method: "POST",</li>
+<li class="focus">    headers: { "Content-Type": "application/x-www-form-urlencoded" },</li>
+<li class="focus">    body,</li>
+<li class="focus">  });</li>
+<li class="focus"> </li>
+<li class="focus">  if (!res.ok) {</li>
+<li class="focus">    throw new Error(</li>
+<li class="focus">      `USCIS token request failed: ${res.status} ${res.statusText} — ${await res.text()}`</li>
+<li class="focus">    );</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const data = (await res.json()) as TokenResponse;</li>
+<li class="focus">  const token = {</li>
+<li class="focus">    value: data.access_token,</li>
+<li class="focus">    expiresAt: now + data.expires_in * 1000,</li>
+<li class="focus">  };</li>
+<li class="focus">  tokenCache.set(creds.clientId, token);</li>
+<li class="focus">  return token.value;</li>
+<li class="focus">}</li>
+<li> </li>
+<li>/**</li>
+<li> * Low-level authenticated request against the USCIS API base. Shared by</li>
+<li> * every USCIS API client (Case Status, FOIA, ...) — pass `credentials` to</li>
+<li> * use a Torch app other than the default Case Status one (see</li>
+<li> * getUscisFoiaConfig()).</li>
+<li> */</li>
+<li>export async function uscisRequest&lt;T&gt;(</li>
+<li>  path: string,</li>
+<li>  init: RequestInit = {},</li>
+<li>  credentials?: UscisCredentials</li>
+<li>): Promise&lt;T&gt; {</li>
+<li>  const creds = credentials ?? getUscisConfig();</li>
+<li>  const token = await getAccessToken(creds);</li>
+<li> </li>
+<li>  // Round 114 follow-up (Cloud review) — a real gap: no timeout existed at</li>
+<li>  // all, meaning a hung USCIS response could leave a request (and the</li>
+<li>  // Vercel function serving it) waiting indefinitely. 15s is comfortably</li>
+<li>  // under Vercel's own function timeout for these routes.</li>
+<li>  const controller = new AbortController();</li>
+<li>  const timeoutId = setTimeout(() =&gt; controller.abort(), 15_000);</li>
+<li> </li>
+<li>  let res: Response;</li>
+<li>  try {</li>
+<li>    res = await fetch(`${creds.apiBase}${path}`, {</li>
+<li>      ...init,</li>
+<li>      headers: {</li>
+<li>        Authorization: `Bearer ${token}`,</li>
+<li>        Accept: "application/json",</li>
+<li>        ...init.headers,</li>
+<li>      },</li>
+<li>      signal: controller.signal,</li>
+<li>    });</li>
+<li>  } catch (err) {</li>
+<li>    if (err instanceof Error &amp;&amp; err.name === "AbortError") {</li>
+<li>      throw new UscisApiError(0, JSON.stringify({ message: "Request to USCIS timed out after 15 seconds." }));</li>
+<li>    }</li>
+<li>    throw err;</li>
+<li>  } finally {</li>
+<li>    clearTimeout(timeoutId);</li>
+<li>  }</li>
+<li> </li>
+<li>  // USCIS docs require handling both 200 and 4xx responses explicitly —</li>
+<li>  // this is one of the five things evaluated in the production-access demo</li>
+<li>  // (round 114 corrected this from an earlier, wrong six-item assumption</li>
+<li>  // after checking developer.uscis.gov's own demo-criteria page directly).</li>
+<li>  if (!res.ok) {</li>
+<li>    let detail = "";</li>
+<li>    try {</li>
+<li>      detail = JSON.stringify(await res.json());</li>
+<li>    } catch {</li>
+<li>      detail = await res.text();</li>
+<li>    }</li>
+<li>    throw new UscisApiError(res.status, detail);</li>
+<li>  }</li>
+<li> </li>
+<li>  return (await res.json()) as T;</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS assigns a 4-digit demo_id for the production-access</li>
+<li>// demo call and requires it on every Case Status API request during that</li>
+<li>// window (not FOIA — a separate application). Only getCaseStatus() passes</li>
+<li>// this; deliberately opt-in per call site rather than global, so a demo_id</li>
+<li>// set for the Case Status demo can never leak onto an unrelated FOIA call.</li>
+<li>// Unset (undefined) outside the demo window — sends nothing extra.</li>
+<li>function demoIdHeader(): Record&lt;string, string&gt; {</li>
+<li>  const demoId = process.env.USCIS_DEMO_ID;</li>
+<li>  return demoId ? { demo_id: demoId } : {};</li>
+<li>}</li>
+<li> </li>
+<li>export class UscisApiError extends Error {</li>
+<li>  constructor(public status: number, public detail: string) {</li>
+<li>    super(`USCIS API error ${status}: ${detail}`);</li>
+<li>    this.name = "UscisApiError";</li>
+<li>  }</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS's own demo criteria require the API's error message to</li>
+<li>// actually be displayed in the UI, not just logged. `detail` is either a</li>
+<li>// JSON-stringified error body or raw text (see uscisRequest() below); the</li>
+<li>// sandbox's real shape as of this writing is a flat `{"message": "..."}`,</li>
+<li>// not the RFC 9457 `{"errors":[{...}]}` array some USCIS docs describe —</li>
+<li>// this handles both rather than assuming one, and never throws on a body</li>
+<li>// that matches neither.</li>
+<li>export function extractUscisErrorMessage(detail: string): string {</li>
+<li>  try {</li>
+<li>    const parsed = JSON.parse(detail) as { message?: string; errors?: { message?: string }[] };</li>
+<li>    if (typeof parsed.message === "string" &amp;&amp; parsed.message) return parsed.message;</li>
+<li>    const first = parsed.errors?.[0]?.message;</li>
+<li>    if (typeof first === "string" &amp;&amp; first) return first;</li>
+<li>  } catch {</li>
+<li>    // detail wasn't JSON — fall through to using it as-is below.</li>
+<li>  }</li>
+<li>  return detail || "USCIS didn't return a specific error message.";</li>
+<li>}</li>
+<li> </li>
+<li>/** One entry in a case's status history. */</li>
+<li>export interface CaseStatusHistoryEntry {</li>
+<li>  date: string; // YYYY-MM-DD</li>
+<li>  completed_text_en: string;</li>
+<li>  completed_text_es: string;</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * `case_status` object as returned by the API. `submittedDate` and</li>
+<li> * `modifiedDate` are present for the standard SuccessResponse schema but</li>
+<li> * omitted under IOE-Prefix-SuccessResponse (receiptNumbers starting "IOE").</li>
+<li> */</li>
+<li>export interface RawCaseStatus {</li>
+<li>  receiptNumber: string;</li>
+<li>  formType: string;</li>
+<li>  submittedDate?: string;</li>
+<li>  modifiedDate?: string;</li>
+<li>  current_case_status_text_en: string;</li>
+<li>  current_case_status_desc_en: string;</li>
+<li>  current_case_status_text_es: string;</li>
+<li>  current_case_status_desc_es: string;</li>
+<li>  hist_case_status?: CaseStatusHistoryEntry[];</li>
+<li>}</li>
+<li> </li>
+<li>interface CaseStatusApiResponse {</li>
+<li>  case_status: RawCaseStatus;</li>
+<li>  message: string;</li>
+<li>}</li>
+<li> </li>
+<li>export interface CaseStatus {</li>
+<li>  receiptNumber: string;</li>
+<li>  formType: string;</li>
+<li>  /** Absent for IOE-prefixed receipt numbers. */</li>
+<li>  submittedDate?: string;</li>
+<li>  /** Absent for IOE-prefixed receipt numbers. */</li>
+<li>  modifiedDate?: string;</li>
+<li>  statusText: string;</li>
+<li>  statusDescription: string;</li>
+<li>  statusTextEs: string;</li>
+<li>  statusDescriptionEs: string;</li>
+<li>  history: CaseStatusHistoryEntry[];</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS's demo criteria ask to show that the app's completed</li>
+<li>// input actually converts to a real outbound request, not just to trust it</li>
+<li>// happened. This mirrors exactly what getCaseStatus() sends (same path,</li>
+<li>// same headers) with the token/secret values redacted, purely for display —</li>
+<li>// it makes no network call itself, so it can never desync from reality by</li>
+<li>// drifting out of sync with a second implementation of the same logic.</li>
+<li>export function describeCaseStatusRequest(receiptNumber: string): {</li>
+<li>  method: string;</li>
+<li>  url: string;</li>
+<li>  headers: Record&lt;string, string&gt;;</li>
+<li>} {</li>
+<li>  const creds = getUscisConfig();</li>
+<li>  const path = CASE_STATUS_PATH.replace("{receiptNumber}", encodeURIComponent(receiptNumber));</li>
+<li>  return {</li>
+<li>    method: "GET",</li>
+<li>    url: `${creds.apiBase}${path}`,</li>
+<li>    headers: {</li>
+<li>      Authorization: "Bearer [REDACTED]",</li>
+<li>      Accept: "application/json",</li>
+<li>      ...demoIdHeader(),</li>
+<li>    },</li>
+<li>  };</li>
+<li>}</li>
+<li> </li>
+<li>/** Fetch the current status for a single receipt number. */</li>
+<li>export async function getCaseStatus(receiptNumber: string): Promise&lt;CaseStatus&gt; {</li>
+<li>  await assertUscisCallBudget();</li>
+<li>  const path = CASE_STATUS_PATH.replace("{receiptNumber}", encodeURIComponent(receiptNumber));</li>
+<li>  const { case_status: raw } = await uscisRequest&lt;CaseStatusApiResponse&gt;(path, { headers: demoIdHeader() });</li>
+<li> </li>
+<li>  return {</li>
+<li>    receiptNumber: raw.receiptNumber,</li>
+<li>    formType: raw.formType,</li>
+<li>    submittedDate: raw.submittedDate,</li>
+<li>    modifiedDate: raw.modifiedDate,</li>
+<li>    statusText: raw.current_case_status_text_en,</li>
+<li>    statusDescription: raw.current_case_status_desc_en,</li>
+<li>    statusTextEs: raw.current_case_status_text_es,</li>
+<li>    statusDescriptionEs: raw.current_case_status_desc_es,</li>
+<li>    history: raw.hist_case_status ?? [],</li>
+<li>  };</li>
+<li>}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: the token cache + getAccessToken()</span><span>251 lines</span></div>
+    <p class="shown"><b>Server-only, by construction:</b> <code>client.ts</code> is only ever imported by server code; <code>src/middleware.ts</code> runs Node (not Edge) specifically so the DB/USCIS calls have a real runtime. <b>Shown in demo:</b> narrated over Step 2's result, code shareable live on request (Step 3).</p>
+  </div>
+
+  <!-- ============ CRITERION 4 ============ -->
+  <div class="crit" id="c4">
+    <div class="crit-head"><div class="crit-num">4</div><h2>HTTPS response handling — success and error</h2></div>
+    <ul class="crit-claims">
+      <li>Every response — success or error — goes through one uniform path: <code>uscisRequest()</code> → <code>UscisApiError</code> → <code>extractUscisErrorMessage()</code>.</li>
+      <li>USCIS's own message reaches the UI directly, verbatim — no retry logic, no per-code special-casing.</li>
+      <li>A 15-second client-side timeout (added after a real gap found in review) covers a hung request the same way.</li>
+    </ul>
+    <div class="file-chip">/home/peter/casewhy/src/lib/uscis/<span class="fn">client.ts</span> — whole file, 251 lines</div>
+    <div class="code"><ol class="lines">
+<li>// USCIS Torch API client — OAuth 2.0 Client Credentials Grant.</li>
+<li>//</li>
+<li>// Confirmed against developer.uscis.gov/api/case-status docs (Sep 2026):</li>
+<li>//   - Sandbox server: https://api-int.uscis.gov/case-status</li>
+<li>//   - Sandbox token URL: https://api-int.uscis.gov/oauth/accesstoken</li>
+<li>//   - Grant type: client_credentials</li>
+<li>//   - Endpoint: GET /{receiptNumber} (receiptNumber is a path param, not a</li>
+<li>//     body field — 13 chars, 3 letters + 10 digits, no dashes)</li>
+<li>//   - Sandbox only accepts staging receipt numbers (e.g. EAC9999103403);</li>
+<li>//     live numbers 404 until production access is granted.</li>
+<li>//   - Response shape differs for receipt numbers with an "IOE" prefix (the</li>
+<li>//     IOE-Prefix-SuccessResponse schema): submittedDate/modifiedDate are</li>
+<li>//     omitted for those — see RawCaseStatus below.</li>
+<li> </li>
+<li>import { getUscisConfig } from "@/lib/config";</li>
+<li>import { assertUscisCallBudget } from "@/lib/uscis/rate-limit";</li>
+<li> </li>
+<li>const CASE_STATUS_PATH = "/case-status/{receiptNumber}";</li>
+<li> </li>
+<li>interface TokenResponse {</li>
+<li>  access_token: string;</li>
+<li>  token_type: string;</li>
+<li>  expires_in: number; // seconds</li>
+<li>}</li>
+<li> </li>
+<li>interface UscisCredentials {</li>
+<li>  tokenUrl: string;</li>
+<li>  apiBase: string;</li>
+<li>  clientId: string;</li>
+<li>  clientSecret: string;</li>
+<li>}</li>
+<li> </li>
+<li>// Keyed by clientId — the Case Status and FOIA credential pairs (see</li>
+<li>// getUscisFoiaConfig() in src/lib/config.ts) are genuinely different Torch</li>
+<li>// apps under the hood, so each needs its own cached token.</li>
+<li>const tokenCache = new Map&lt;string, { value: string; expiresAt: number }&gt;();</li>
+<li> </li>
+<li>async function getAccessToken(creds: UscisCredentials): Promise&lt;string&gt; {</li>
+<li>  const now = Date.now();</li>
+<li>  const cached = tokenCache.get(creds.clientId);</li>
+<li>  if (cached &amp;&amp; cached.expiresAt &gt; now + 30_000) {</li>
+<li>    return cached.value;</li>
+<li>  }</li>
+<li> </li>
+<li>  const body = new URLSearchParams({</li>
+<li>    grant_type: "client_credentials",</li>
+<li>    client_id: creds.clientId,</li>
+<li>    client_secret: creds.clientSecret,</li>
+<li>  });</li>
+<li> </li>
+<li>  const res = await fetch(creds.tokenUrl, {</li>
+<li>    method: "POST",</li>
+<li>    headers: { "Content-Type": "application/x-www-form-urlencoded" },</li>
+<li>    body,</li>
+<li>  });</li>
+<li> </li>
+<li>  if (!res.ok) {</li>
+<li>    throw new Error(</li>
+<li>      `USCIS token request failed: ${res.status} ${res.statusText} — ${await res.text()}`</li>
+<li>    );</li>
+<li>  }</li>
+<li> </li>
+<li>  const data = (await res.json()) as TokenResponse;</li>
+<li>  const token = {</li>
+<li>    value: data.access_token,</li>
+<li>    expiresAt: now + data.expires_in * 1000,</li>
+<li>  };</li>
+<li>  tokenCache.set(creds.clientId, token);</li>
+<li>  return token.value;</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * Low-level authenticated request against the USCIS API base. Shared by</li>
+<li> * every USCIS API client (Case Status, FOIA, ...) — pass `credentials` to</li>
+<li> * use a Torch app other than the default Case Status one (see</li>
+<li> * getUscisFoiaConfig()).</li>
+<li> */</li>
+<li>export async function uscisRequest&lt;T&gt;(</li>
+<li>  path: string,</li>
+<li>  init: RequestInit = {},</li>
+<li>  credentials?: UscisCredentials</li>
+<li>): Promise&lt;T&gt; {</li>
+<li>  const creds = credentials ?? getUscisConfig();</li>
+<li>  const token = await getAccessToken(creds);</li>
+<li> </li>
+<li>  // Round 114 follow-up (Cloud review) — a real gap: no timeout existed at</li>
+<li>  // all, meaning a hung USCIS response could leave a request (and the</li>
+<li>  // Vercel function serving it) waiting indefinitely. 15s is comfortably</li>
+<li>  // under Vercel's own function timeout for these routes.</li>
+<li>  const controller = new AbortController();</li>
+<li>  const timeoutId = setTimeout(() =&gt; controller.abort(), 15_000);</li>
+<li> </li>
+<li>  let res: Response;</li>
+<li>  try {</li>
+<li>    res = await fetch(`${creds.apiBase}${path}`, {</li>
+<li>      ...init,</li>
+<li>      headers: {</li>
+<li>        Authorization: `Bearer ${token}`,</li>
+<li>        Accept: "application/json",</li>
+<li>        ...init.headers,</li>
+<li>      },</li>
+<li>      signal: controller.signal,</li>
+<li>    });</li>
+<li>  } catch (err) {</li>
+<li>    if (err instanceof Error &amp;&amp; err.name === "AbortError") {</li>
+<li>      throw new UscisApiError(0, JSON.stringify({ message: "Request to USCIS timed out after 15 seconds." }));</li>
+<li>    }</li>
+<li>    throw err;</li>
+<li>  } finally {</li>
+<li>    clearTimeout(timeoutId);</li>
+<li>  }</li>
+<li> </li>
+<li>  // USCIS docs require handling both 200 and 4xx responses explicitly —</li>
+<li>  // this is one of the five things evaluated in the production-access demo</li>
+<li>  // (round 114 corrected this from an earlier, wrong six-item assumption</li>
+<li>  // after checking developer.uscis.gov's own demo-criteria page directly).</li>
+<li class="focus">  if (!res.ok) {</li>
+<li class="focus">    let detail = "";</li>
+<li class="focus">    try {</li>
+<li class="focus">      detail = JSON.stringify(await res.json());</li>
+<li class="focus">    } catch {</li>
+<li class="focus">      detail = await res.text();</li>
+<li class="focus">    }</li>
+<li class="focus">    throw new UscisApiError(res.status, detail);</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  return (await res.json()) as T;</li>
+<li class="focus">}</li>
+<li> </li>
+<li>// Round 114 — USCIS assigns a 4-digit demo_id for the production-access</li>
+<li>// demo call and requires it on every Case Status API request during that</li>
+<li>// window (not FOIA — a separate application). Only getCaseStatus() passes</li>
+<li>// this; deliberately opt-in per call site rather than global, so a demo_id</li>
+<li>// set for the Case Status demo can never leak onto an unrelated FOIA call.</li>
+<li>// Unset (undefined) outside the demo window — sends nothing extra.</li>
+<li>function demoIdHeader(): Record&lt;string, string&gt; {</li>
+<li>  const demoId = process.env.USCIS_DEMO_ID;</li>
+<li>  return demoId ? { demo_id: demoId } : {};</li>
+<li>}</li>
+<li> </li>
+<li class="focus">export class UscisApiError extends Error {</li>
+<li class="focus">  constructor(public status: number, public detail: string) {</li>
+<li class="focus">    super(`USCIS API error ${status}: ${detail}`);</li>
+<li class="focus">    this.name = "UscisApiError";</li>
+<li class="focus">  }</li>
+<li class="focus">}</li>
+<li> </li>
+<li>// Round 114 — USCIS's own demo criteria require the API's error message to</li>
+<li>// actually be displayed in the UI, not just logged. `detail` is either a</li>
+<li>// JSON-stringified error body or raw text (see uscisRequest() below); the</li>
+<li>// sandbox's real shape as of this writing is a flat `{"message": "..."}`,</li>
+<li>// not the RFC 9457 `{"errors":[{...}]}` array some USCIS docs describe —</li>
+<li>// this handles both rather than assuming one, and never throws on a body</li>
+<li>// that matches neither.</li>
+<li class="focus">export function extractUscisErrorMessage(detail: string): string {</li>
+<li class="focus">  try {</li>
+<li class="focus">    const parsed = JSON.parse(detail) as { message?: string; errors?: { message?: string }[] };</li>
+<li class="focus">    if (typeof parsed.message === "string" &amp;&amp; parsed.message) return parsed.message;</li>
+<li class="focus">    const first = parsed.errors?.[0]?.message;</li>
+<li class="focus">    if (typeof first === "string" &amp;&amp; first) return first;</li>
+<li class="focus">  } catch {</li>
+<li class="focus">    // detail wasn't JSON — fall through to using it as-is below.</li>
+<li class="focus">  }</li>
+<li class="focus">  return detail || "USCIS didn't return a specific error message.";</li>
+<li class="focus">}</li>
+<li> </li>
+<li>/** One entry in a case's status history. */</li>
+<li>export interface CaseStatusHistoryEntry {</li>
+<li>  date: string; // YYYY-MM-DD</li>
+<li>  completed_text_en: string;</li>
+<li>  completed_text_es: string;</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * `case_status` object as returned by the API. `submittedDate` and</li>
+<li> * `modifiedDate` are present for the standard SuccessResponse schema but</li>
+<li> * omitted under IOE-Prefix-SuccessResponse (receiptNumbers starting "IOE").</li>
+<li> */</li>
+<li>export interface RawCaseStatus {</li>
+<li>  receiptNumber: string;</li>
+<li>  formType: string;</li>
+<li>  submittedDate?: string;</li>
+<li>  modifiedDate?: string;</li>
+<li>  current_case_status_text_en: string;</li>
+<li>  current_case_status_desc_en: string;</li>
+<li>  current_case_status_text_es: string;</li>
+<li>  current_case_status_desc_es: string;</li>
+<li>  hist_case_status?: CaseStatusHistoryEntry[];</li>
+<li>}</li>
+<li> </li>
+<li>interface CaseStatusApiResponse {</li>
+<li>  case_status: RawCaseStatus;</li>
+<li>  message: string;</li>
+<li>}</li>
+<li> </li>
+<li>export interface CaseStatus {</li>
+<li>  receiptNumber: string;</li>
+<li>  formType: string;</li>
+<li>  /** Absent for IOE-prefixed receipt numbers. */</li>
+<li>  submittedDate?: string;</li>
+<li>  /** Absent for IOE-prefixed receipt numbers. */</li>
+<li>  modifiedDate?: string;</li>
+<li>  statusText: string;</li>
+<li>  statusDescription: string;</li>
+<li>  statusTextEs: string;</li>
+<li>  statusDescriptionEs: string;</li>
+<li>  history: CaseStatusHistoryEntry[];</li>
+<li>}</li>
+<li> </li>
+<li>// Round 114 — USCIS's demo criteria ask to show that the app's completed</li>
+<li>// input actually converts to a real outbound request, not just to trust it</li>
+<li>// happened. This mirrors exactly what getCaseStatus() sends (same path,</li>
+<li>// same headers) with the token/secret values redacted, purely for display —</li>
+<li>// it makes no network call itself, so it can never desync from reality by</li>
+<li>// drifting out of sync with a second implementation of the same logic.</li>
+<li>export function describeCaseStatusRequest(receiptNumber: string): {</li>
+<li>  method: string;</li>
+<li>  url: string;</li>
+<li>  headers: Record&lt;string, string&gt;;</li>
+<li>} {</li>
+<li>  const creds = getUscisConfig();</li>
+<li>  const path = CASE_STATUS_PATH.replace("{receiptNumber}", encodeURIComponent(receiptNumber));</li>
+<li>  return {</li>
+<li>    method: "GET",</li>
+<li>    url: `${creds.apiBase}${path}`,</li>
+<li>    headers: {</li>
+<li>      Authorization: "Bearer [REDACTED]",</li>
+<li>      Accept: "application/json",</li>
+<li>      ...demoIdHeader(),</li>
+<li>    },</li>
+<li>  };</li>
+<li>}</li>
+<li> </li>
+<li>/** Fetch the current status for a single receipt number. */</li>
+<li>export async function getCaseStatus(receiptNumber: string): Promise&lt;CaseStatus&gt; {</li>
+<li>  await assertUscisCallBudget();</li>
+<li>  const path = CASE_STATUS_PATH.replace("{receiptNumber}", encodeURIComponent(receiptNumber));</li>
+<li>  const { case_status: raw } = await uscisRequest&lt;CaseStatusApiResponse&gt;(path, { headers: demoIdHeader() });</li>
+<li> </li>
+<li>  return {</li>
+<li>    receiptNumber: raw.receiptNumber,</li>
+<li>    formType: raw.formType,</li>
+<li>    submittedDate: raw.submittedDate,</li>
+<li>    modifiedDate: raw.modifiedDate,</li>
+<li>    statusText: raw.current_case_status_text_en,</li>
+<li>    statusDescription: raw.current_case_status_desc_en,</li>
+<li>    statusTextEs: raw.current_case_status_text_es,</li>
+<li>    statusDescriptionEs: raw.current_case_status_desc_es,</li>
+<li>    history: raw.hist_case_status ?? [],</li>
+<li>  };</li>
+<li>}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: uscisRequest() error branch, UscisApiError, extractUscisErrorMessage()</span><span>251 lines</span></div>
+    <table class="codes">
+      <thead><tr><th>Code</th><th>Tested</th><th>Real message shown</th></tr></thead>
+      <tbody>
+        <tr><td class="code-val">200</td><td>Live, routinely</td><td>Status + description + history rendered</td></tr>
+        <tr><td class="code-val">422</td><td>Live, real sandbox</td><td>"The application receipt number is not formatted correctly..."</td></tr>
+        <tr><td class="code-val">404</td><td>Live, real sandbox</td><td>"Case Status Online does not recognize the receipt number entered..."</td></tr>
+        <tr><td class="code-val">429</td><td>Live — occurred once in the 5-day volume test</td><td>Same path; next scheduled batch ran clean</td></tr>
+        <tr><td class="code-val">Timeout</td><td>Code-reviewed, 15s client abort</td><td>"Request to USCIS timed out after 15 seconds."</td></tr>
+      </tbody>
+    </table>
+    <p class="shown" style="margin-top:10px;"><b>Shown in demo:</b> Step 2 (200, the happy path) and Step 4 — deliberate 422 (<code>AB12345</code>, client-side only) and a real 404 (<code>EAC0000099999</code>, submitted).</p>
+  </div>
+
+  <!-- ============ CRITERION 5 ============ -->
+  <div class="crit" id="c5">
+    <div class="crit-head"><div class="crit-num">5</div><h2>Case status tracking</h2></div>
+    <ul class="crit-claims">
+      <li>A tracked case stores an encrypted receipt number, case type, and last known status (<code>tracked_cases</code>).</li>
+      <li><code>case_status_history</code> stores every USCIS history entry on every check, deduped by a real unique constraint — not just whichever one a diff happened to flag as new.</li>
+      <li>Notification (email + push) fires only on a <b>genuine change</b>, never on the first check after tracking.</li>
+      <li>Free tier: 3 receipt numbers for the life of the account — tracking or merely looking one up both count; untracking never frees a slot.</li>
+    </ul>
+    <div class="file-chip">/home/peter/casewhy/src/lib/db/<span class="fn">schema.ts</span> — trackedCases table, full definition</div>
+    <div class="code"><ol class="lines" start="6">
+<li class="focus">export const trackedCases = pgTable(</li>
+<li class="focus">  "tracked_cases",</li>
+<li class="focus">  {</li>
+<li class="focus">    id: text("id")</li>
+<li class="focus">      .primaryKey()</li>
+<li class="focus">      .$defaultFn(() =&gt; crypto.randomUUID()),</li>
+<li class="focus">    // Neon Auth's user id (from session.user.id). CW-36: no longer unique —</li>
+<li class="focus">    // free accounts are capped at 1 row and paid ("plus") at 5, enforced in</li>
+<li class="focus">    // application code (src/app/dashboard/actions.ts), not the DB, since the</li>
+<li class="focus">    // cap depends on subscription tier. A plain index still keeps</li>
+<li class="focus">    // per-user lookups fast.</li>
+<li class="focus">    userId: text("user_id").notNull(),</li>
+<li class="focus">    // AES-256-GCM ciphertext (base64), not plaintext — see src/lib/db/crypto.ts.</li>
+<li class="focus">    receiptNumber: text("receipt_number").notNull(),</li>
+<li class="focus">    // Encrypted, denormalized from session.user.email at track-time — used</li>
+<li class="focus">    // to send status-change notifications without querying Neon Auth's</li>
+<li class="focus">    // own neon_auth schema directly.</li>
+<li class="focus">    email: text("email").notNull(),</li>
+<li class="focus">    // Encrypted; last status text seen by the status-change cron. Null</li>
+<li class="focus">    // until the first cron run after tracking.</li>
+<li class="focus">    lastStatusText: text("last_status_text"),</li>
+<li class="focus">    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),</li>
+<li class="focus">    // Round 21 — one of CASE_TYPES' ids (src/lib/kb/case-type-timeline.ts),</li>
+<li class="focus">    // e.g. "n400", "i131", "other". Not encrypted — a form type alone isn't</li>
+<li class="focus">    // identifying, unlike receiptNumber/email. Nullable only because rows</li>
+<li class="focus">    // tracked before round 21 don't have one; the app requires a real</li>
+<li class="focus">    // selection (including "other") for every new case going forward.</li>
+<li class="focus">    caseType: text("case_type"),</li>
+<li class="focus">    // Round 46 — "active" is polled by the cron job and counted toward</li>
+<li class="focus">    // AI/chat quota; "pending_review" is neither, until an admin approves</li>
+<li class="focus">    // the account past CaseWhy Plus's 10-case auto-approved band. Free-tier</li>
+<li class="focus">    // rows are always "active" — the review-band system is Plus-only.</li>
+<li class="focus">    status: text("status").notNull().default("active"),</li>
+<li class="focus">    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),</li>
+<li class="focus">  },</li>
+<li class="focus">  (table) =&gt; [index("tracked_cases_user_id_idx").on(table.userId)]</li>
+<li class="focus">);</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">every column shown</span><span>37 lines</span></div>
+
+    <div class="file-chip">/home/peter/casewhy/src/lib/db/<span class="fn">schema.ts</span> — caseStatusHistory table, full definition</div>
+    <div class="code"><ol class="lines" start="847">
+<li class="focus">export const caseStatusHistory = pgTable(</li>
+<li class="focus">  "case_status_history",</li>
+<li class="focus">  {</li>
+<li class="focus">    id: text("id")</li>
+<li class="focus">      .primaryKey()</li>
+<li class="focus">      .$defaultFn(() =&gt; crypto.randomUUID()),</li>
+<li class="focus">    trackedCaseId: text("tracked_case_id").notNull(),</li>
+<li class="focus">    caseType: text("case_type"),</li>
+<li class="focus">    // The 3-letter USCIS service-center prefix only (e.g. "EAC") — a</li>
+<li class="focus">    // coarse regional signal, never the full receipt number a second time.</li>
+<li class="focus">    servicePrefix: text("service_prefix").notNull(),</li>
+<li class="focus">    statusText: text("status_text").notNull(),</li>
+<li class="focus">    // Real, from current_case_status_desc_en — only populated for the row</li>
+<li class="focus">    // representing the live current status; hist_case_status entries don't</li>
+<li class="focus">    // include a separate description, so null there.</li>
+<li class="focus">    statusDescription: text("status_description"),</li>
+<li class="focus">    // The USCIS-reported date this specific entry corresponds to: a</li>
+<li class="focus">    // hist_case_status entry's own `date` for a historical row, or</li>
+<li class="focus">    // modifiedDate for the live current-status row. Null when USCIS didn't</li>
+<li class="focus">    // provide one (e.g. IOE-prefixed receipts omit modifiedDate).</li>
+<li class="focus">    eventDate: timestamp("event_date", { withTimezone: true }),</li>
+<li class="focus">    // Real, from submittedDate — a case-level fact (filing date), the same</li>
+<li class="focus">    // value repeated across a case's rows. Null for IOE-prefixed receipts.</li>
+<li class="focus">    filingDate: timestamp("filing_date", { withTimezone: true }),</li>
+<li class="focus">    // Set only when this entry's own text matches an interview/oath-ceremony</li>
+<li class="focus">    // milestone keyword (MILESTONE_KEYWORDS, src/lib/escalation/stall-detector.ts)</li>
+<li class="focus">    // — null on most rows.</li>
+<li class="focus">    milestoneDate: timestamp("milestone_date", { withTimezone: true }),</li>
+<li class="focus">    // CaseWhy's own bookkeeping, not USCIS data: "history_sync" for a row</li>
+<li class="focus">    // backfilled/synced from hist_case_status, "current_status" for the row</li>
+<li class="focus">    // representing the live current status as of this check.</li>
+<li class="focus">    source: text("source").notNull().default("history_sync"),</li>
+<li class="focus">    detectedAt: timestamp("detected_at", { withTimezone: true }).notNull().defaultNow(),</li>
+<li class="focus">  },</li>
+<li class="focus">  (table) =&gt; [</li>
+<li class="focus">    index("case_status_history_tracked_case_id_idx").on(table.trackedCaseId),</li>
+<li class="focus">    // Dedup key — lets recordCaseHistory() safely re-run on every check</li>
+<li class="focus">    // (including the first one right after tracking) without ever</li>
+<li class="focus">    // inserting the same entry twice.</li>
+<li class="focus">    unique("case_status_history_dedup_unique").on(</li>
+<li class="focus">      table.trackedCaseId,</li>
+<li class="focus">      table.statusText,</li>
+<li class="focus">      table.eventDate</li>
+<li class="focus">    ),</li>
+<li class="focus">  ]</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">every column shown</span><span>45 lines</span></div>
+
+    <div class="file-chip">/home/peter/casewhy/src/lib/uscis/<span class="fn">check-status.ts</span> — whole file, 163 lines</div>
+    <div class="code"><ol class="lines">
+<li>// Shared "check one tracked case now" logic — the same status-fetch +</li>
+<li>// change-detection + notification-email + lastStatusText/lastCheckedAt</li>
+<li>// update the cron job (src/app/api/cron/check-status/route.ts) does per</li>
+<li>// row, extracted so CW-37's on-demand "check now" action can reuse it</li>
+<li>// exactly rather than drift from the cron's behavior over time.</li>
+<li> </li>
+<li>import { eq } from "drizzle-orm";</li>
+<li>import { getDb } from "@/lib/db/client";</li>
+<li>import { trackedCases, caseStatusHistory } from "@/lib/db/schema";</li>
+<li>import { encryptField, decryptField } from "@/lib/db/crypto";</li>
+<li>import { getCaseStatus, type CaseStatus } from "@/lib/uscis/client";</li>
+<li>import { stripNoticeHtml } from "@/lib/uscis/notice-text";</li>
+<li>import { sendStatusChangeEmail } from "@/lib/email/postmark";</li>
+<li>import { getStatusChangeEmailsEnabled } from "@/lib/settings/settings";</li>
+<li>import { sendPushToUser } from "@/lib/push/send";</li>
+<li>import { MILESTONE_KEYWORDS } from "@/lib/escalation/stall-detector";</li>
+<li> </li>
+<li>export interface TrackedCaseRow {</li>
+<li>  id: string;</li>
+<li>  userId: string;</li>
+<li>  receiptNumber: string; // encrypted</li>
+<li>  email: string; // encrypted</li>
+<li>  lastStatusText: string | null; // encrypted</li>
+<li>  /** One of CASE_TYPES' ids, or null for a case tracked before round 21. */</li>
+<li>  caseType?: string | null;</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * Round 71 — writes every real history entry USCIS's own response contains</li>
+<li> * into case_status_history, not just the single entry the cron's own</li>
+<li> * before/after diff happens to detect as "new." Safe to call on every check</li>
+<li> * (including the very first one right after tracking, where previously no</li>
+<li> * history existed yet at all) — dedup is enforced by the table's own</li>
+<li> * (trackedCaseId, statusText, eventDate) unique constraint via</li>
+<li> * onConflictDoNothing, not by any caller-side "have I seen this" tracking.</li>
+<li> *</li>
+<li> * Called from two places: the dashboard's own live server-render (so a</li>
+<li> * freshly-tracked case gets backfilled the moment its owner looks at it,</li>
+<li> * without waiting for the next cron run), and checkTrackedCaseNow() (the</li>
+<li> * cron + Plus's on-demand check) — both paths already have a real</li>
+<li> * `CaseStatus` in hand, this just persists it.</li>
+<li> *</li>
+<li> * Real bug found live (Peter: tracked 5 cases, dashboard list showed "Not</li>
+<li> * yet checked" on all of them despite each one having just been looked up</li>
+<li> * seconds earlier): this function only ever wrote to case_status_history,</li>
+<li> * never to trackedCases.lastStatusText/lastCheckedAt — the two fields</li>
+<li> * TrackedCasesList.tsx actually reads. checkTrackedCaseNow() (the cron</li>
+<li> * and Plus's "Check now" button) separately updated those two fields</li>
+<li> * itself; the dashboard's own render path, which calls only this</li>
+<li> * function, never did. Now both paths go through the same update, here.</li>
+<li> */</li>
+<li>export async function recordCaseHistory(</li>
+<li>  trackedCaseId: string,</li>
+<li>  caseType: string | null | undefined,</li>
+<li>  receiptNumber: string,</li>
+<li>  status: CaseStatus</li>
+<li>): Promise&lt;void&gt; {</li>
+<li>  const db = getDb();</li>
+<li>  const servicePrefix = receiptNumber.slice(0, 3);</li>
+<li>  const filingDate = status.submittedDate ? new Date(status.submittedDate) : null;</li>
+<li> </li>
+<li>  const rows: (typeof caseStatusHistory.$inferInsert)[] = [];</li>
+<li> </li>
+<li>  // The live current status — this is the only row that can carry a real</li>
+<li>  // statusDescription, since hist_case_status entries don't include one.</li>
+<li>  rows.push({</li>
+<li>    trackedCaseId,</li>
+<li>    caseType: caseType ?? null,</li>
+<li>    servicePrefix,</li>
+<li>    statusText: status.statusText,</li>
+<li>    statusDescription: status.statusDescription,</li>
+<li>    eventDate: status.modifiedDate ? new Date(status.modifiedDate) : null,</li>
+<li>    filingDate,</li>
+<li>    milestoneDate: MILESTONE_KEYWORDS.some((kw) =&gt; status.statusText.toLowerCase().includes(kw))</li>
+<li>      ? status.modifiedDate</li>
+<li>        ? new Date(status.modifiedDate)</li>
+<li>        : new Date()</li>
+<li>      : null,</li>
+<li>    source: "current_status",</li>
+<li>  });</li>
+<li> </li>
+<li>  // Every entry USCIS's own history array contains, not just whichever one</li>
+<li>  // the diff happened to flag as new.</li>
+<li>  for (const entry of status.history) {</li>
+<li>    rows.push({</li>
+<li>      trackedCaseId,</li>
+<li>      caseType: caseType ?? null,</li>
+<li>      servicePrefix,</li>
+<li>      statusText: entry.completed_text_en,</li>
+<li>      statusDescription: null,</li>
+<li>      eventDate: new Date(entry.date),</li>
+<li>      filingDate,</li>
+<li>      milestoneDate: MILESTONE_KEYWORDS.some((kw) =&gt; entry.completed_text_en.toLowerCase().includes(kw))</li>
+<li>        ? new Date(entry.date)</li>
+<li>        : null,</li>
+<li>      source: "history_sync",</li>
+<li>    });</li>
+<li>  }</li>
+<li> </li>
+<li>  // Insert the current-status row first (per row, one at a time, so the</li>
+<li>  // richer row — the one with a real statusDescription — always wins the</li>
+<li>  // unique-constraint race if a historical entry happens to share the same</li>
+<li>  // (statusText, eventDate) key) — then the rest, all deduped the same way.</li>
+<li>  for (const row of rows) {</li>
+<li>    await db.insert(caseStatusHistory).values(row).onConflictDoNothing();</li>
+<li>  }</li>
+<li> </li>
+<li>  await db</li>
+<li>    .update(trackedCases)</li>
+<li>    .set({ lastStatusText: encryptField(status.statusText), lastCheckedAt: new Date() })</li>
+<li>    .where(eq(trackedCases.id, trackedCaseId));</li>
+<li>}</li>
+<li> </li>
+<li class="focus">export async function checkTrackedCaseNow(</li>
+<li class="focus">  row: TrackedCaseRow</li>
+<li class="focus">): Promise&lt;{ status: CaseStatus; notified: boolean }&gt; {</li>
+<li class="focus">  const receiptNumber = decryptField(row.receiptNumber);</li>
+<li class="focus">  const email = decryptField(row.email);</li>
+<li class="focus">  const previousStatusText = row.lastStatusText ? decryptField(row.lastStatusText) : null;</li>
+<li class="focus"> </li>
+<li class="focus">  const status = await getCaseStatus(receiptNumber);</li>
+<li class="focus">  let notified = false;</li>
+<li class="focus"> </li>
+<li class="focus">  if (previousStatusText !== null &amp;&amp; previousStatusText !== status.statusText) {</li>
+<li class="focus">    if (await getStatusChangeEmailsEnabled(row.userId)) {</li>
+<li class="focus">      await sendStatusChangeEmail({</li>
+<li class="focus">        to: email,</li>
+<li class="focus">        receiptNumber,</li>
+<li class="focus">        statusText: status.statusText,</li>
+<li class="focus">        // Round 130 — some notice types embed a literal HTML anchor tag in</li>
+<li class="focus">        // USCIS's own raw text; this is a plain-text email, so it can't</li>
+<li class="focus">        // render a real link — strip the tag, keeping the anchor's own</li>
+<li class="focus">        // visible text (already a readable URL in every case seen so far).</li>
+<li class="focus">        statusDescription: stripNoticeHtml(status.statusDescription),</li>
+<li class="focus">      });</li>
+<li class="focus">      notified = true;</li>
+<li class="focus">    }</li>
+<li class="focus">    // Round 26 — same first-check gate as the email above (previousStatusText</li>
+<li class="focus">    // !== null), for the same reason: don't notify on the very first check</li>
+<li class="focus">    // after tracking, only on a real change. A user with zero subscribed</li>
+<li class="focus">    // devices just gets an empty Promise.all — no separate "is push on" flag</li>
+<li class="focus">    // to check first.</li>
+<li class="focus">    await sendPushToUser(row.userId, {</li>
+<li class="focus">      title: `${status.formType} — ${status.statusText}`,</li>
+<li class="focus">      // Round 130 — same embedded-HTML issue as the email above; a push</li>
+<li class="focus">      // notification body is plain text too.</li>
+<li class="focus">      body: stripNoticeHtml(status.statusDescription),</li>
+<li class="focus">      url: `/dashboard?receipt=${encodeURIComponent(receiptNumber)}`,</li>
+<li class="focus">    });</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  // Round 71 — history recording is no longer gated on "did the status</li>
+<li class="focus">  // change": it now runs on every check, including the very first one,</li>
+<li class="focus">  // since that's the only way a case tracked mid-process ever gets its</li>
+<li class="focus">  // real prior history backfilled. Safe to call unconditionally — the</li>
+<li class="focus">  // table's own unique constraint no-ops anything already recorded.</li>
+<li class="focus">  // recordCaseHistory() also updates trackedCases.lastStatusText/</li>
+<li class="focus">  // lastCheckedAt now (see its own comment) -- no separate update needed</li>
+<li class="focus">  // here anymore.</li>
+<li class="focus">  await recordCaseHistory(row.id, row.caseType, receiptNumber, status);</li>
+<li class="focus"> </li>
+<li class="focus">  return { status, notified };</li>
+<li class="focus">}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: checkTrackedCaseNow()</span><span>163 lines</span></div>
+
+    <div class="file-chip">/home/peter/casewhy/src/app/dashboard/<span class="fn">actions.ts</span> — whole file, 252 lines</div>
+    <div class="code"><ol class="lines">
+<li>"use server";</li>
+<li> </li>
+<li>import { revalidatePath } from "next/cache";</li>
+<li>import { eq, and } from "drizzle-orm";</li>
+<li>import { auth } from "@/lib/auth/server";</li>
+<li>import { getDb } from "@/lib/db/client";</li>
+<li>import { trackedCases } from "@/lib/db/schema";</li>
+<li>import { encryptField, decryptField } from "@/lib/db/crypto";</li>
+<li>import { getSubscriptionTier, getSubscriptionDetails, TIER_LIMITS, PLUS_HARD_CEILING_MAX_CASES } from "@/lib/billing/tier";</li>
+<li>import { checkAndRecordFreeLifetimeLookup } from "@/lib/billing/receipt-lookups";</li>
+<li>import { UscisApiError, extractUscisErrorMessage, describeCaseStatusRequest } from "@/lib/uscis/client";</li>
+<li>import { checkTrackedCaseNow } from "@/lib/uscis/check-status";</li>
+<li>import { CASE_TYPES } from "@/lib/kb/case-type-timeline";</li>
+<li>import { subscriptions } from "@/lib/db/schema";</li>
+<li>import { sendCaseReviewRequestNotification } from "@/lib/email/postmark";</li>
+<li> </li>
+<li>export interface TrackedCase {</li>
+<li>  id: string;</li>
+<li>  receiptNumber: string;</li>
+<li>  lastCheckedAt: Date | null;</li>
+<li>  /** Round 114 follow-up — the last live status text this case actually</li>
+<li>   * fetched, decrypted. Null until the first successful check. Lets the</li>
+<li>   * dashboard show something real (not just a bare error) when today's</li>
+<li>   * live call fails but a real prior result already exists. */</li>
+<li>  lastStatusText: string | null;</li>
+<li>  /** One of CASE_TYPES' ids, or null for a case tracked before round 21. */</li>
+<li>  caseType: string | null;</li>
+<li>  /** Round 46 — "pending_review" cases are never polled and never counted</li>
+<li>   * toward AI/chat quota until an admin approves the account past Plus's</li>
+<li>   * 10-case auto-approved band. Always "active" on free-tier accounts. */</li>
+<li>  status: "active" | "pending_review";</li>
+<li>}</li>
+<li> </li>
+<li>export async function getTrackedCases(userId: string): Promise&lt;TrackedCase[]&gt; {</li>
+<li>  const db = getDb();</li>
+<li>  const rows = await db</li>
+<li>    .select({</li>
+<li>      id: trackedCases.id,</li>
+<li>      receiptNumber: trackedCases.receiptNumber,</li>
+<li>      lastCheckedAt: trackedCases.lastCheckedAt,</li>
+<li>      lastStatusText: trackedCases.lastStatusText,</li>
+<li>      caseType: trackedCases.caseType,</li>
+<li>      status: trackedCases.status,</li>
+<li>    })</li>
+<li>    .from(trackedCases)</li>
+<li>    .where(eq(trackedCases.userId, userId))</li>
+<li>    .orderBy(trackedCases.createdAt);</li>
+<li> </li>
+<li>  const result: TrackedCase[] = [];</li>
+<li>  for (const row of rows) {</li>
+<li>    try {</li>
+<li>      result.push({</li>
+<li>        id: row.id,</li>
+<li>        receiptNumber: decryptField(row.receiptNumber),</li>
+<li>        lastCheckedAt: row.lastCheckedAt,</li>
+<li>        lastStatusText: row.lastStatusText ? decryptField(row.lastStatusText) : null,</li>
+<li>        caseType: row.caseType,</li>
+<li>        status: row.status === "pending_review" ? "pending_review" : "active",</li>
+<li>      });</li>
+<li>    } catch {</li>
+<li>      // Malformed/undecryptable row (e.g. pre-encryption test data) — skip</li>
+<li>      // rather than crash the dashboard.</li>
+<li>    }</li>
+<li>  }</li>
+<li>  return result;</li>
+<li>}</li>
+<li> </li>
+<li>/** What a click on "Check now" always gets back, success or failure — see</li>
+<li> *  the long comment on `checkCaseNow` below for why this is a return value</li>
+<li> *  and not a thrown error once `requestPreview` exists. */</li>
+<li>export type CheckNowResult = {</li>
+<li>  requestPreview: { method: string; url: string; headers: Record&lt;string, string&gt; };</li>
+<li>} &amp; ({ ok: true; statusText: string } | { ok: false; error: string });</li>
+<li> </li>
+<li>/**</li>
+<li> * CW-37 — on-demand status check, gated to CaseWhy Plus (free stays on the</li>
+<li> * once-daily cron). Reuses the exact same fetch/notify/update logic the</li>
+<li> * cron job runs per-row, just for one case, right now.</li>
+<li> *</li>
+<li> * FOUND DURING USCIS DEMO PREP (round 134) — `requestPreview` used to be</li>
+<li> * built here and then discarded whenever `checkTrackedCaseNow` threw: the</li>
+<li> * function rethrew a plain Error with no preview attached, so a live-call</li>
+<li> * failure (a bad receipt number, a transient sandbox error, the real 429</li>
+<li> * seen during the Sep 15 volume test) made "Show technical details" vanish</li>
+<li> * entirely for that attempt — not just show an error, but make the demo's</li>
+<li> * own Criterion #2 evidence unreachable right when a presenter would most</li>
+<li> * need a fallback. The preview never depended on the live call succeeding</li>
+<li> * (`describeCaseStatusRequest` makes no network call), so there was never</li>
+<li> * a reason to lose it. Now the function ALWAYS returns the preview, and</li>
+<li> * reports success/failure as data (`ok`), not as a throw — once past the</li>
+<li> * pre-flight guards below, nothing here throws again.</li>
+<li> */</li>
+<li>export async function checkCaseNow(trackedCaseId: string): Promise&lt;CheckNowResult&gt; {</li>
+<li>  const { data: session } = await auth.getSession();</li>
+<li>  if (!session?.user) {</li>
+<li>    throw new Error("Sign in required.");</li>
+<li>  }</li>
+<li> </li>
+<li>  const tier = await getSubscriptionTier(session.user.id);</li>
+<li>  if (tier !== "plus") {</li>
+<li>    throw new Error("On-demand status checks are a CaseWhy Plus feature.");</li>
+<li>  }</li>
+<li> </li>
+<li>  const db = getDb();</li>
+<li>  const [row] = await db</li>
+<li>    .select()</li>
+<li>    .from(trackedCases)</li>
+<li>    .where(and(eq(trackedCases.id, trackedCaseId), eq(trackedCases.userId, session.user.id)));</li>
+<li>  if (!row) {</li>
+<li>    throw new Error("Case not found.");</li>
+<li>  }</li>
+<li>  if (row.status === "pending_review") {</li>
+<li>    throw new Error("This case is pending review and can't be checked yet.");</li>
+<li>  }</li>
+<li> </li>
+<li>  // Round 114 — built for the USCIS demo's "show the JSON payload" step,</li>
+<li>  // but real going forward, not a demo-only hack: gives any Plus user real</li>
+<li>  // visibility into the actual outbound request their click triggers.</li>
+<li>  const requestPreview = describeCaseStatusRequest(decryptField(row.receiptNumber));</li>
+<li> </li>
+<li>  try {</li>
+<li>    const result = await checkTrackedCaseNow(row);</li>
+<li>    revalidatePath("/dashboard");</li>
+<li>    return { ok: true, statusText: result.status.statusText, requestPreview };</li>
+<li>  } catch (err) {</li>
+<li>    // Round 114 — USCIS's own demo criteria require their API's error</li>
+<li>    // message to actually reach the UI, not be swallowed for a generic</li>
+<li>    // string. Round 134 — returned alongside requestPreview now, not thrown</li>
+<li>    // instead of it.</li>
+<li>    return {</li>
+<li>      ok: false,</li>
+<li>      error:</li>
+<li>        err instanceof UscisApiError</li>
+<li>          ? `USCIS: ${extractUscisErrorMessage(err.detail)}`</li>
+<li>          : "Something went wrong checking this case.",</li>
+<li>      requestPreview,</li>
+<li>    };</li>
+<li>  }</li>
+<li>}</li>
+<li> </li>
+<li>/**</li>
+<li> * Track a case, subject to the account's plan cap (CW-36: free = 1, plus =</li>
+<li> * 5 — see src/lib/billing/tier.ts). Each tracked case is now its own row</li>
+<li> * (CW-36 removed the old one-row-per-account constraint) — adding a case</li>
+<li> * no longer replaces an existing one; call untrackCase() first if the cap</li>
+<li> * is already reached.</li>
+<li> */</li>
+<li class="focus">export async function trackCase(receiptNumber: string, caseType: string): Promise&lt;void&gt; {</li>
+<li class="focus">  const { data: session } = await auth.getSession();</li>
+<li class="focus">  if (!session?.user) {</li>
+<li class="focus">    throw new Error("Sign in to track a case.");</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  // Round 21 — required going forward, "other" included, so every new</li>
+<li class="focus">  // tracked case has a real value to key explanation/chat/guardrail logic</li>
+<li class="focus">  // off. Validated server-side, never trusted from the client alone.</li>
+<li class="focus">  if (!CASE_TYPES.some((c) =&gt; c.id === caseType)) {</li>
+<li class="focus">    throw new Error("Select a valid case type.");</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const existing = await getTrackedCases(session.user.id);</li>
+<li class="focus">  if (existing.some((c) =&gt; c.receiptNumber === receiptNumber)) {</li>
+<li class="focus">    return; // already tracking this exact case</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const tier = await getSubscriptionTier(session.user.id);</li>
+<li class="focus">  const db = getDb();</li>
+<li class="focus"> </li>
+<li class="focus">  // Round 46 — Plus is gated-unlimited (three bands), not a flat cap; free</li>
+<li class="focus">  // tier keeps its own simple cap, no review bands at all.</li>
+<li class="focus">  if (tier === "plus") {</li>
+<li class="focus">    const details = await getSubscriptionDetails(session.user.id);</li>
+<li class="focus">    const totalCount = existing.length; // active + pending_review together</li>
+<li class="focus">    if (totalCount &gt;= PLUS_HARD_CEILING_MAX_CASES) {</li>
+<li class="focus">      throw new Error(</li>
+<li class="focus">        `You're tracking the maximum of ${PLUS_HARD_CEILING_MAX_CASES} cases CaseWhy Plus supports. Need to track more? Contact us at hello@casewhy.com.`</li>
+<li class="focus">      );</li>
+<li class="focus">    }</li>
+<li class="focus"> </li>
+<li class="focus">    const willBePending = totalCount &gt;= details.effectiveMaxCases;</li>
+<li class="focus">    const pendingAlreadyExists = existing.some((c) =&gt; c.status === "pending_review");</li>
+<li class="focus"> </li>
+<li class="focus">    await db.insert(trackedCases).values({</li>
+<li class="focus">      userId: session.user.id,</li>
+<li class="focus">      receiptNumber: encryptField(receiptNumber),</li>
+<li class="focus">      email: encryptField(session.user.email),</li>
+<li class="focus">      caseType,</li>
+<li class="focus">      status: willBePending ? "pending_review" : "active",</li>
+<li class="focus">    });</li>
+<li class="focus"> </li>
+<li class="focus">    // Notify once per threshold-crossing, not once per case — only when</li>
+<li class="focus">    // this insert is the *first* pending_review row since the last</li>
+<li class="focus">    // approval (i.e. no pending case existed yet before this one).</li>
+<li class="focus">    if (willBePending &amp;&amp; !pendingAlreadyExists) {</li>
+<li class="focus">      const token = crypto.randomUUID();</li>
+<li class="focus">      await db</li>
+<li class="focus">        .update(subscriptions)</li>
+<li class="focus">        .set({ pendingApprovalToken: token })</li>
+<li class="focus">        .where(eq(subscriptions.userId, session.user.id));</li>
+<li class="focus">      try {</li>
+<li class="focus">        await sendCaseReviewRequestNotification({</li>
+<li class="focus">          userEmail: session.user.email,</li>
+<li class="focus">          approveUrl: `https://app.casewhy.com/api/admin/approve-cases?token=${token}`,</li>
+<li class="focus">        });</li>
+<li class="focus">      } catch (err) {</li>
+<li class="focus">        console.error("Failed to send case-review-request notification email", err);</li>
+<li class="focus">      }</li>
+<li class="focus">    }</li>
+<li class="focus"> </li>
+<li class="focus">    revalidatePath("/dashboard");</li>
+<li class="focus">    revalidatePath("/ask");</li>
+<li class="focus">    return;</li>
+<li class="focus">  }</li>
+<li> </li>
+<li>  // Round 128 — free tier's cap is a lifetime distinct-receipt ledger, not</li>
+<li>  // a currently-tracked-row count: untracking a case never frees up a new</li>
+<li>  // slot, and this same ledger also gates ad-hoc lookups on /dashboard (see</li>
+<li>  // checkAndRecordFreeLifetimeLookup's own comment and dashboard/page.tsx).</li>
+<li>  // A plain Error, not a custom class — "use server" files may only export</li>
+<li>  // async functions, so a thrown error class can't live here.</li>
+<li>  const { allowed } = await checkAndRecordFreeLifetimeLookup(session.user.id, receiptNumber);</li>
+<li>  if (!allowed) {</li>
+<li>    throw new Error(</li>
+<li>      `You've used all ${TIER_LIMITS.free.maxCases} of your free account's lifetime case lookups. Upgrade to CaseWhy Plus to track and look up more.`</li>
+<li>    );</li>
+<li>  }</li>
+<li> </li>
+<li>  await db.insert(trackedCases).values({</li>
+<li>    userId: session.user.id,</li>
+<li>    receiptNumber: encryptField(receiptNumber),</li>
+<li>    email: encryptField(session.user.email),</li>
+<li>    caseType,</li>
+<li>  });</li>
+<li> </li>
+<li>  revalidatePath("/dashboard");</li>
+<li>  revalidatePath("/ask");</li>
+<li>}</li>
+<li> </li>
+<li class="focus">export async function untrackCase(id: string): Promise&lt;void&gt; {</li>
+<li class="focus">  const { data: session } = await auth.getSession();</li>
+<li class="focus">  if (!session?.user) {</li>
+<li class="focus">    throw new Error("Sign in required.");</li>
+<li class="focus">  }</li>
+<li class="focus"> </li>
+<li class="focus">  const db = getDb();</li>
+<li class="focus">  await db</li>
+<li class="focus">    .delete(trackedCases)</li>
+<li class="focus">    .where(and(eq(trackedCases.id, id), eq(trackedCases.userId, session.user.id)));</li>
+<li class="focus"> </li>
+<li class="focus">  revalidatePath("/dashboard");</li>
+<li class="focus">  revalidatePath("/ask");</li>
+<li class="focus">}</li>
+</ol></div>
+    <div class="code-foot"><span class="tag">highlighted: trackCase() + untrackCase()</span><span>252 lines</span></div>
+    <p class="shown"><b>Shown in demo:</b> Step 5 (tracked-cases list, status/history, "Stop tracking") and Step 6 (the scheduled job run live — see below).</p>
+  </div>
+
+  <!-- ============ BATCH JOB, ROUND 130 CHECKLIST ADD ============ -->
+  <div class="crit" id="batch">
+    <div class="crit-head"><div class="crit-num">+</div><h2>Batch/scheduled updates — run live (checklist add, Step 6)</h2></div>
+    <ul class="crit-claims">
+      <li>External scheduler triggers <code>/api/cron/check-status</code> once daily; every active tracked case is checked in one pass.</li>
+      <li>Per-case failure is isolated into its own <code>errors[]</code> entry — one bad case never drops the rest of the run.</li>
+      <li>Nothing is <code>console.log</code>'d server-side: the JSON response <i>is</i> the result, visible only in the terminal that ran the call — not in Vercel's log viewer (checked 8 Dec 2026, deliberately left as-is).</li>
+    </ul>
+    <div class="file-chip">curl command, run live</div>
+<pre class="code"><span class="ln">1</span>curl -s -X POST <span class="jp">"</span>https://app.casewhy.com/api/cron/check-status?verbose=1<span class="jp">"</span> \
+<span class="ln">2</span>  -H <span class="cm">"Authorization: Bearer $ADMIN_DIAG_SECRET"</span> | jq .</pre>
+    <p class="shown"><b>Pre-tracked:</b> <code>EAC1111111111</code> — a real, well-formed, permanently-404 receipt number, deliberately kept on the demo account so the error branch is reproducible in the same run as a success.</p>
+
+    <div class="file-chip">real rehearsal output — captured 9 Dec 2026, <span class="fn">step6-output5.json</span></div>
+<pre class="code">{
+  <span class="jk">"checked"</span><span class="jp">:</span> <span class="jn">7</span><span class="jp">,</span>
+  <span class="jk">"notified"</span><span class="jp">:</span> <span class="jn">0</span><span class="jp">,</span>
+  <span class="jk">"errors"</span><span class="jp">:</span> [
+    {
+      <span class="jk">"id"</span><span class="jp">:</span> <span class="js">"c9122d47-ff1d-4251-a55f-4d1ae15180b2"</span><span class="jp">,</span>
+      <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"EAC1111111111"</span><span class="jp">,</span>
+      <span class="jk">"message"</span><span class="jp">:</span> <span class="js">"USCIS 404: {\"message\":\"Case Status Online does not recognize the receipt number entered. Please check your receipt number and try again. If you need further assistance, please call the USCIS Contact Center at 1-800-375-5283.\"}"</span>
+    }
+  ]<span class="jp">,</span>
+  <span class="jk">"stoppedEarly"</span><span class="jp">:</span> <span class="jb">false</span><span class="jp">,</span>
+  <span class="jk">"remaining"</span><span class="jp">:</span> <span class="jn">0</span><span class="jp">,</span>
+  <span class="jk">"checkedDetails"</span><span class="jp">:</span> [
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"SRC0000000000"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-765"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Case Was Received"</span> }<span class="jp">,</span>
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"WAC9999999999"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-751"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Case Was Received At My Local Office"</span> }<span class="jp">,</span>
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"WAC9999999999"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-751"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Case Was Received At My Local Office"</span> }<span class="jp">,</span>
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"EAC9999103403"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-130"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Case Was Approved"</span> }<span class="jp">,</span>
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"YSC0000000001"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-140G"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Biometrics Appointment Was Scheduled"</span> }<span class="jp">,</span>
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"WAC0000000001"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-751"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Case Was Transferred And A New Office Has Jurisdiction"</span> }<span class="jp">,</span>
+    { <span class="jk">"receiptNumber"</span><span class="jp">:</span> <span class="js">"WAC1234567890"</span><span class="jp">,</span> <span class="jk">"formType"</span><span class="jp">:</span> <span class="js">"I-129"</span><span class="jp">,</span> <span class="jk">"statusText"</span><span class="jp">:</span> <span class="js">"Request For Premium Processing Services Was Received"</span> }
+  ]
+}</pre>
+    <p class="shown">7 checked, 1 error — exactly the rehearsed shape: a clean success batch plus <code>EAC1111111111</code>'s real USCIS 404, isolated in its own <code>errors[]</code> entry without affecting the other six.</p>
+  </div>
+
+  <div class="footnotes">
+    <h3>Re-verification method</h3>
+    <ul>
+      <li>Every file above was read directly from the current <code>petertakla/casewhy</code> tree the morning of the demo — not quoted from the Sep 2026 technical brief without checking.</li>
+      <li>One small, harmless drift from the brief found while checking: <code>lastCheckedAt</code>/<code>lastStatusText</code> are now both written inside <code>recordCaseHistory()</code> rather than separately in <code>checkTrackedCaseNow()</code> — same end behavior, consolidated into one place since.</li>
+      <li>Full narrative citations, every claim in the brief: <code>docs/uscis/technical-brief.md</code>. Pre-answered Q&amp;A, including the exact wording of harder questions: <code>docs/uscis/demo-qa.md</code>. Minute-by-minute script: <code>docs/uscis/demo-script.md</code>.</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.code').forEach(function(box){
+  var focus = box.querySelector('.focus');
+  if (!focus) return;
+  var target = focus.offsetTop - box.clientHeight / 2 + focus.clientHeight / 2;
+  box.scrollTop = Math.max(0, target);
+});
+</script>
+

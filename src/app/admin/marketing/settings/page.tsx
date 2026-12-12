@@ -5,6 +5,7 @@ import { isAdminEmail } from "@/lib/auth/admin";
 import { getDb } from "@/lib/db/client";
 import { communitySourceConfigs } from "@/lib/db/schema";
 import { getDailyDraftCap, getSpanishSocialEnabled, getGeminiVideoMonthlyCap, getSocialPostingEnabled } from "@/lib/marketing/config";
+import { COMMUNITY_CHANNEL_DAILY_CAPS } from "@/lib/marketing/sources";
 import { getMonthlyXWriteCount, X_FREE_TIER_MONTHLY_WRITE_LIMIT } from "@/lib/marketing/posters/x-rate-limit";
 import { MarketingSettingsForm } from "./MarketingSettingsForm";
 
@@ -43,6 +44,21 @@ export default async function MarketingSettingsPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold tracking-tight">Marketing settings</h1>
+      <section className="mt-6 rounded-xl border border-border bg-surface p-4">
+        <h2 className="text-base font-semibold text-foreground">Community channel caps (CW-MKT-001)</h2>
+        <p className="mt-1 text-sm text-muted">
+          Per-channel daily caps for automated community drafts. Edit in <code>src/lib/marketing/sources.ts</code> for now;
+          live-editable UI is AP-MKT-001.
+        </p>
+        <ul className="mt-3 space-y-1 text-sm">
+          {Object.entries(COMMUNITY_CHANNEL_DAILY_CAPS).map(([channel, cap]) => (
+            <li key={channel} className="flex justify-between gap-4">
+              <span>{channel}</span>
+              <span className="font-mono text-muted">{cap}/day</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className="mb-2 mt-2 text-muted">
         The subreddit reference list and the daily draft cap, live-editable. Guardrails and channel-specific rules
         are still a document, not a setting — see <code>SOCIAL_MEDIA_GUARDRAILS.md</code>.

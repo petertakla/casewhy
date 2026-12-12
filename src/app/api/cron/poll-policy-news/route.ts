@@ -34,6 +34,7 @@ import { draftXThread, draftThreadsPost, draftFacebookPost, type DraftLocale } f
 import { getSpanishSocialEnabled } from "@/lib/marketing/config";
 import { ensureEvergreenForDate } from "@/lib/marketing/evergreen/generate-weekday-evergreen";
 import { isChannelPostable } from "@/lib/marketing/channel-config";
+import { createOpsTaskIfNotOpen } from "@/lib/ops/ops-tasks";
 import { createHash } from "crypto";
 
 export const maxDuration = 60;
@@ -50,7 +51,7 @@ async function draftAndQueue(
   db: ReturnType<typeof getDb>,
   item: { url: string; title: string; rawSummary: string; sourceName: string },
   locale: DraftLocale
-): Promise<"drafted" | "escalated"> {
+): Promise<"drafted" | "skipped"> {
   // Round 119 — checked before the LLM call, not after: a disabled
   // channel costs nothing beyond this one query, and simply isn't
   // touched at all (no row, not even an "escalated" placeholder --
@@ -91,9 +92,9 @@ async function draftAndQueue(
         channel: "x",
         mode: "auto_post",
         destination: item.url,
-        guardrailNotes: `Escalated (Section 4, sourcing over speed): the source material wasn't enough to draft a substantive, accurate thread.`,
+        guardrailNotes: `Skipped (Section 4, sourcing over speed): the source material wasn't enough to draft a substantive, accurate thread.`,
         locale,
-        status: "escalated",
+        status: "skipped",
       })
       .onConflictDoNothing({ target: [marketingQueue.channel, marketingQueue.destination, marketingQueue.locale] });
   }
@@ -120,9 +121,9 @@ async function draftAndQueue(
         channel: "threads",
         mode: "auto_post",
         destination: item.url,
-        guardrailNotes: `Escalated (Section 4, sourcing over speed): the source material wasn't enough to draft a substantive, accurate post.`,
+        guardrailNotes: `Skipped (Section 4, sourcing over speed): the source material wasn't enough to draft a substantive, accurate post.`,
         locale,
-        status: "escalated",
+        status: "skipped",
       })
       .onConflictDoNothing({ target: [marketingQueue.channel, marketingQueue.destination, marketingQueue.locale] });
   }
@@ -153,14 +154,14 @@ async function draftAndQueue(
         channel: "facebook",
         mode: "auto_post",
         destination: item.url,
-        guardrailNotes: `Escalated (Section 4, sourcing over speed): the source material wasn't enough to draft a substantive, accurate post.`,
+        guardrailNotes: `Skipped (Section 4, sourcing over speed): the source material wasn't enough to draft a substantive, accurate post.`,
         locale,
-        status: "escalated",
+        status: "skipped",
       })
       .onConflictDoNothing({ target: [marketingQueue.channel, marketingQueue.destination, marketingQueue.locale] });
   }
 
-  return anyDrafted ? "drafted" : "escalated";
+  return anyDrafted ? "drafted" : "skipped";
 }
 
 export async function POST(request: Request) {
@@ -178,7 +179,7 @@ export async function POST(request: Request) {
   let newItemsFound = 0;
   let alreadySeen = 0;
   let drafted = 0;
-  let escalated = 0;
+  let skipped = 0;
   let stoppedEarly = false;
   const draftErrors: Array<{ url: string; message: string }> = [];
 
@@ -229,12 +230,12 @@ export async function POST(request: Request) {
       const itemInput = { url: row.url, title: row.title, rawSummary: row.rawSummary ?? "", sourceName: row.sourceName };
       const enOutcome = await draftAndQueue(db, itemInput, "en");
       if (enOutcome === "drafted") drafted++;
-      else escalated++;
+      else skipped++;
 
       if (spanishEnabled) {
         const esOutcome = await draftAndQueue(db, itemInput, "es");
         if (esOutcome === "drafted") drafted++;
-        else escalated++;
+        else skipped++;
       }
 
       await db.update(newsItems).set({ processedAt: new Date() }).where(eq(newsItems.id, row.id));
@@ -249,19 +250,13 @@ export async function POST(request: Request) {
   const staleDestination = staleVisaBulletinDestination();
   let visaBulletinFlagged = false;
   if (staleDestination) {
-    const result = await db
-      .insert(marketingQueue)
-      .values({
-        channel: "outreach",
-        mode: "manual_post",
-        destination: staleDestination,
-        guardrailNotes:
-          "KB refresh needed: kb/visa-bulletin.ts's hand-captured snapshot is for a prior month. Not a social post -- refresh that file from the real bulletin at VISA_BULLETIN_SOURCE_URL, then this item can be dismissed.",
-        status: "escalated",
-      })
-      .onConflictDoNothing({ target: [marketingQueue.channel, marketingQueue.destination, marketingQueue.locale] })
-      .returning({ id: marketingQueue.id });
-    visaBulletinFlagged = result.length > 0;
+    const task = await createOpsTaskIfNotOpen({
+      type: "visa-bulletin-kb-refresh",
+      title: "Refresh Visa Bulletin KB snapshot",
+      description:
+        "kb/visa-bulletin.ts's hand-captured snapshot is for a prior month. Refresh that file from the real bulletin at VISA_BULLETIN_SOURCE_URL, then dismiss this task. (Previously surfaced as a marketing queue escalation; moved out of the queue per Peter's request.)",
+    });
+    visaBulletinFlagged = task.created;
   }
 
   // Anything left unprocessed after this run's cutoff.
@@ -280,7 +275,7 @@ export async function POST(request: Request) {
     newItemsFound,
     alreadySeen,
     drafted,
-    escalated,
+    skipped,
     stillUnprocessed,
     visaBulletinFlagged,
     spanishEnabled,

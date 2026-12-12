@@ -31,6 +31,8 @@ Never draft content — in any form, on any channel — that does any of the fol
 
 ## 3. Escalate to Peter instead of drafting a normal reply
 
+> Update, Dec 10, 2026 (Peter's direct instruction): "Flagged — no draft" items are **no longer surfaced in the marketing queue**. The pollers now record them as `skipped` (logged only, never shown as an action item) instead of `escalated`. The categories below are retained as the reasoning for why a draft is skipped, but they no longer create a queue card or require a human decision.
+
 Some threads shouldn't get a queued draft at all — flag them and explain why, rather than producing text:
 
 - Anything that could be read as a request for legal advice

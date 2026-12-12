@@ -112,6 +112,9 @@ export default async function MarketingQueueAdminPage({
 
   return (
     <div>
+      <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2 text-sm text-amber-700 dark:text-amber-400">
+        Read <code>docs/cross-agent-marketing-collab.md</code> before starting. One repo per session; task IDs in every commit.
+      </div>
       <h1 className="text-2xl font-bold tracking-tight">Marketing queue</h1>
       <p className="mb-2 mt-2 text-muted">
         Community/forum channels never post automatically — you copy the text and post it yourself, then mark it

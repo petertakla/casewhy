@@ -38,7 +38,8 @@ import { classifyThread } from "@/lib/community/classify-thread";
 import { draftMarketingReply } from "@/lib/marketing/draft-marketing-reply";
 import { selfPromoNoteFor } from "@/lib/community/self-promo-notes";
 import { isNearDuplicateDraft } from "@/lib/marketing/dedup";
-import { LINKS_ENABLED, getDailyDraftCap } from "@/lib/marketing/config";
+import { LINKS_ENABLED } from "@/lib/marketing/config";
+import { getCommunityChannelDailyCap } from "@/lib/marketing/sources";
 
 export const maxDuration = 60;
 const TIME_BUDGET_MS = 45_000;
@@ -91,19 +92,21 @@ export async function POST(request: Request) {
   // those don't cost Peter any review time.
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
-  const [{ count: draftedToday }] = await db
-    .select({ count: sql<number>`count(*)::int` })
+  // Per-channel daily caps (CW-MKT-001): each community channel gets its own
+  // budget, so one channel can't starve the others the way a single global
+  // cap did. Counts drafted (pending) rows created today, per channel.
+  const draftedTodayRows = await db
+    .select({ channel: marketingQueue.channel, count: sql<number>`count(*)::int` })
     .from(marketingQueue)
-    .where(and(gte(marketingQueue.createdAt, todayStart), eq(marketingQueue.status, "pending")));
-
-  const dailyDraftCap = await getDailyDraftCap();
+    .where(and(gte(marketingQueue.createdAt, todayStart), eq(marketingQueue.status, "pending")))
+    .groupBy(marketingQueue.channel);
+  const draftedTodayByChannel: Record<string, number> = {};
+  for (const row of draftedTodayRows) draftedTodayByChannel[row.channel] = row.count;
 
   let drafted = 0;
-  let escalated = 0;
   let skipped = 0;
   let alreadyQueued = 0;
   let dedupBlocked = 0;
-  let capReached = draftedToday >= dailyDraftCap;
   let stoppedEarly = false;
   const classifyErrors: Array<{ destination: string; message: string }> = [];
 
@@ -165,18 +168,20 @@ export async function POST(request: Request) {
             channel: candidate.channel,
             mode: "manual_post",
             destination: candidate.destination,
-            guardrailNotes: `Escalated (Section 3): ${outcome.reason}`,
-            status: "escalated",
+            guardrailNotes: `Skipped (Section 3): ${outcome.reason}`,
+            status: "skipped",
           })
           .onConflictDoNothing({ target: [marketingQueue.channel, marketingQueue.destination] });
-        escalated++;
+        skipped++;
         continue;
       }
 
-      // Daily cap only gates new drafted items, not skip/escalate —
+      // Per-channel daily cap only gates new drafted items, not skip/escalate —
       // those cost no review time and shouldn't be silently dropped just
       // because the drafting budget is spent for today.
-      if (capReached) {
+      const channelCap = getCommunityChannelDailyCap(candidate.channel);
+      const channelDraftedSoFar = (draftedTodayByChannel[candidate.channel] ?? 0) + drafted;
+      if (channelCap <= 0 || channelDraftedSoFar >= channelCap) {
         continue;
       }
 
@@ -240,7 +245,7 @@ export async function POST(request: Request) {
         })
         .onConflictDoNothing({ target: [marketingQueue.channel, marketingQueue.destination] });
       drafted++;
-      if (draftedToday + drafted >= dailyDraftCap) capReached = true;
+      draftedTodayByChannel[candidate.channel] = (draftedTodayByChannel[candidate.channel] ?? 0) + 1;
     } catch (err) {
       classifyErrors.push({ destination: candidate.destination, message: err instanceof Error ? err.message : String(err) });
     }
@@ -250,11 +255,9 @@ export async function POST(request: Request) {
     redditAutomated: false,
     candidatesFound: candidates.length,
     drafted,
-    escalated,
     skipped,
     alreadyQueued,
     dedupBlocked,
-    capReached,
     sourceErrors,
     classifyErrors,
     stoppedEarly,

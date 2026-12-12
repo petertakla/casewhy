@@ -17,7 +17,7 @@ CaseWhy never posts anything a human hasn't approved. Software finds the opportu
 | What "Approve" does | Marks the text **ready for you to copy and post yourself**, from your own logged-in account. Nothing is sent by software, ever. | Software posts or sends it for you, once, right after you click. |
 | Queue mode label | `manual_post` | `auto_post` |
 
-If a channel's posting integration isn't set up yet, an owned-channel item behaves like a community item: you get the text to copy. The queue tells you which is which on every card. As of this version, only one owned channel actually has a real poster wired up — the `/updates` blog (round 93). X/Threads/LinkedIn, Pinterest/YouTube/TikTok/Instagram, and email all still fall back to manual-post framing until rounds 90–92 ship.
+If a channel's posting integration isn't set up yet, an owned-channel item behaves like a community item: you get the text to copy. The queue tells you which is which on every card. As of the Dec 10, 2026 cleanup pass, real posters are registered for the `/updates` blog, X, Threads, the Facebook Page, Instagram, Pinterest, YouTube, and TikTok. LinkedIn and email still have no poster. A registered poster still throws a clear "not configured" error until its credentials are set in Vercel, so an item can show as `auto_post` while still behaving like `manual_post` until those env vars are real.
 
 ---
 

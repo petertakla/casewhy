@@ -101,6 +101,20 @@ export const ADMIN_NAV: AdminNavEntry[] = [
     },
   },
   {
+    href: "/admin/marketing/skim",
+    label: "Skim",
+    labelEs: "Exploración manual",
+    group: "Marketing",
+    description: "Manual community skim list: ranked sources, pre-filtered search URLs, raw feeds, per-source link rules, and per-channel daily caps.",
+    howTo: {
+      steps: [
+        "Work the list top to bottom; each source shows its own link rule and daily cap.",
+        "Open the pre-filtered search or raw feed, skim, and paste any promising thread URL into the marketing queue.",
+        "Stop when the per-channel daily cap is reached — quality falls off well before enthusiasm does.",
+      ],
+    },
+  },
+  {
     href: "/admin/search",
     label: "Search",
     labelEs: "Búsqueda",

@@ -14,4 +14,8 @@ For product questions, use your product's support channel. For business or commu
 ## Build/verify
 - Prefer routing over a new form. If existing form is reused, validate server-side allowed fields, spam/rate limits, privacy notice, accessible confirmation and no sensitive-data requests.
 - Product support channels: appeals-help@casewhy.com (Appeals), privacy@casewhy.com, terms@casewhy.com, plus per-product support.
-- Business contact endpoint is a PLACEHOLDER pending Peter providing final details. Legal entity: CaseWhy LLC.
+- Business contact (provided by Peter 2026-12-29):
+  - Legal entity: CaseWhy LLC
+  - Registered address: 7901 4th St N, Ste 300, St. Petersburg, FL 33702
+  - Contact: Peter Takla, peter@casewhy.com
+- Founder bio and media contact remain PLACEHOLDERS pending Peter providing final text.

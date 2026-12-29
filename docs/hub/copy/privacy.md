@@ -13,4 +13,6 @@ Hub policies must accurately reflect the actual site: analytics, contact handlin
 - Reuse existing approved Hub legal content or approved links.
 - Founder/legal approval required before new policy publication.
 - No legal drafting by implication.
-- Owner-blocked: legal review and approval. Analytics vendor deferred (stub/console-log only) per Peter 2026-12-29. Legal entity: CaseWhy LLC.
+- Owner-blocked: legal review and approval. Analytics vendor deferred (stub/console-log only) per Peter 2026-12-29.
+- Legal entity: CaseWhy LLC. Registered address: 7901 4th St N, Ste 300, St. Petersburg, FL 33702. Contact: Peter Takla, peter@casewhy.com.
+- Founder bio and media contact remain PLACEHOLDERS.

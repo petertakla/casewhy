@@ -1,0 +1,16 @@
+# Privacy — `/privacy` (Hub)
+
+## Metadata
+- **H1:** Privacy policy
+- **Title:** Privacy | CaseWhy
+- **Description:** How the CaseWhy corporate hub handles analytics, contact handling, cookies, providers, retention and rights.
+
+## Hero
+Hub policies must accurately reflect the actual site: analytics, contact handling, cookies, providers, retention and rights where applicable.
+
+## Guardrails
+- Keep product policies on their respective apps (appeals.casewhy.com/privacy, benefits.casewhy.com/privacy, etc.).
+- Reuse existing approved Hub legal content or approved links.
+- Founder/legal approval required before new policy publication.
+- No legal drafting by implication.
+- Owner-blocked: legal review and approval; confirm analytics vendor/consent configuration.

@@ -1,0 +1,63 @@
+source,destination,status,type,reason,owner,approval_needed
+/,/ (self),200,replace,Corporate gateway replaces partner-only homepage; retain partner access,OC2/Claude,Peter G-H1
+/products,/products,404,new,New four-product index (P1),OC2/Claude,Peter G-H1
+/immigration,/immigration,404,new,New product landing page (P0),OC2/Claude,Peter G-H1
+/appeals,/appeals,200,replace,Preserve existing /appeals; refresh content (P0),OC2/Claude,Peter G-H1
+/disability,/disability,404,new,New product landing page (P0),OC2/Claude,Peter G-H1
+/benefits,/benefits,404,new,New product landing page (P0),OC2/Claude,Peter G-H1
+/individuals,/individuals,404,new,B2C need-based router (P0),OC2/Claude,Peter G-H1
+/organizations,/organizations,404,new,CONFLICT: currently 301->/uscis/organizations (vercel.json). New spec wants /organizations = Commercial + community router. Remove/change existing redirect. Requires founder approval (AC05),OC3/Claude,Peter explicit
+/organizations/immigration,/organizations/immigration,404,new,Audience landing (P1),OC3/Claude,Peter G-H1
+/organizations/appeals,/organizations/appeals,404,new,Audience landing; link to existing /appeals/enterprise (no duplicate sales copy) (P1),OC3/Claude,Peter G-H1
+/organizations/disability,/organizations/disability,404,new,Audience landing (P1),OC3/Claude,Peter G-H1
+/organizations/benefits,/organizations/benefits,404,new,Audience landing (P1),OC3/Claude,Peter G-H1
+/partners,/partners,404,new,Community and referral partners (P1),OC3/Claude,Peter G-H1
+/resources,/resources,200,replace,Retain existing valuable pages/downloads; curated links (P1),OC3/Claude,Peter G-H1
+/about,/about,404,new,Trust/routing (P1),OC3/Claude,Peter G-H1
+/contact,/contact,404,new,Contact routing (P1),OC3/Claude,Peter G-H1
+/press,/press,200,replace,Refresh existing (P1),OC3/Claude,Peter G-H1
+/brand,/brand,200,replace,Refresh existing brand assets (P1),OC3/Claude,Peter G-H1
+/privacy,/privacy,404,new,Hub policy or approved link; founder/legal review (P1),OC3/Claude,Peter/legal
+/terms,/terms,404,new,Hub policy or approved link; founder/legal review (P1),OC3/Claude,Peter/legal
+/uscis,/uscis,200,retain,Existing Immigration audience path; validate; no USCIS nav label (retain route),Claude,none
+/uscis/attorneys,/uscis/attorneys,200,retain,Existing audience page; retain (indexed),Claude,none
+/uscis/organizations,/uscis/organizations,200,retain,Existing audience page; retain (indexed),Claude,none
+/uscis/employers,/uscis/employers,200,retain,Existing audience page; retain (indexed),Claude,none
+/uscis/caseworkers,/uscis/caseworkers,200,retain,Existing audience page; retain (indexed),Claude,none
+/uscis/schools,/uscis/schools,200,retain,Existing audience page; retain (indexed),Claude,none
+/uscis/press,/uscis/press,200,retain,Existing press page; retain (indexed),Claude,none
+/uscis/resources,/uscis/resources,200,retain,Existing resources page; retain (indexed),Claude,none
+/attorneys,/uscis/attorneys,301,legacy-redirect,Existing vercel redirect; retain (indexed entry point),Claude,none
+/employers,/uscis/employers,301,legacy-redirect,Existing vercel redirect; retain,Claude,none
+/caseworkers,/uscis/caseworkers,301,legacy-redirect,Existing vercel redirect; retain,Claude,none
+/schools,/uscis/schools,301,legacy-redirect,Existing vercel redirect; retain,Claude,none
+/organizations,/uscis/organizations,301,legacy-redirect,CONFLICT with new /organizations router; must remove/change. See above,Claude,Peter explicit
+/snfm,https://.../appeals/facilities/skilled-nursing?utm...,302,legacy-redirect,Campaign short-link (non-permanent); retain,Claude,none
+/hh,https://.../appeals/facilities/home-health?utm...,302,legacy-redirect,Campaign short-link; retain,Claude,none
+/hospice,https://.../appeals/facilities/hospice?utm...,302,legacy-redirect,Campaign short-link; retain,Claude,none
+/demo,https://appeals.casewhy.com/desk/demo?utm...,302,legacy-redirect,Campaign short-link; retain,Claude,none
+/appeals/families,/appeals/families,200,retain,Existing Appeals audience page; retain,Claude,none
+/appeals/advocates,/appeals/advocates,200,retain,Existing; retain,Claude,none
+/appeals/counselors,/appeals/counselors,200,retain,Existing; retain,Claude,none
+/appeals/attorneys,/appeals/attorneys,200,retain,Existing; retain,Claude,none
+/appeals/facilities,/appeals/facilities,200,retain,Existing; retain,Claude,none
+/appeals/enterprise,/appeals/enterprise,200,retain,Existing facility/partner path; retain access (AC04),Claude,none
+/appeals/enterprise/dashboard,/appeals/enterprise/dashboard,200,retain,Existing; retain,Claude,none
+/appeals/enterprise/how-it-works,/appeals/enterprise/how-it-works,200,retain,Existing; retain,Claude,none
+/appeals/enterprise/pricing,/appeals/enterprise/pricing,200,retain,Existing; retain,Claude,none
+/appeals/enterprise/security,/appeals/enterprise/security,200,retain,Existing; retain,Claude,none
+/appeals/enterprise/pilot,/appeals/enterprise/pilot,200,retain,Existing; retain,Claude,none
+/appeals/enterprise/open-an-account,/appeals/enterprise/open-an-account,200,retain,Existing; retain,Claude,none
+/appeals/ombudsman,/appeals/ombudsman,200,retain,Existing; retain,Claude,none
+/appeals/press,/appeals/press,200,retain,Existing; retain,Claude,none
+/appeals/resources,/appeals/resources,200,retain,Existing; retain,Claude,none
+/appeals/care-managers,/appeals/care-managers,200,retain,Existing; retain,Claude,none
+/appeals/facilities/skilled-nursing,/appeals/facilities/skilled-nursing,200,retain,Existing; retain,Claude,none
+/appeals/facilities/skilled-nursing/admission,/appeals/facilities/skilled-nursing/admission,200,retain,Existing download; retain,Claude,none
+/appeals/facilities/skilled-nursing/mid-stay,/appeals/facilities/skilled-nursing/mid-stay,200,retain,Existing; retain,Claude,none
+/appeals/facilities/nomnc-cheat-sheet,/appeals/facilities/nomnc-cheat-sheet,200,retain,Existing download; retain,Claude,none
+/appeals/facilities/home-health,/appeals/facilities/home-health,200,retain,Existing; retain,Claude,none
+/appeals/facilities/hospice,/appeals/facilities/hospice,200,retain,Existing; retain,Claude,none
+HOST-NORM,www.casewhyhub.com,200,host,Both www and apex serve identical content; canonical points to apex. No host normalization change without approval,Claude,Peter approval
+TRAILING-SLASH,*/ (any route),200,host,Trailing slash returns 200 (no redirect); canonical is non-trailing. Duplicate-content risk; verify canonical consolidation (AC06),Claude,none
+CASING,*/uppercase,404,host,Uppercase paths return 404. Canonical lowercase. No action needed; record for tests (AC05),Claude,none

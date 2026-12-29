@@ -118,7 +118,14 @@ async function applyFirstTouch(
   const existingCookie = request.cookies.get(FIRST_TOUCH_COOKIE)?.value;
 
   if (source) {
-    await recordLanding({ source, medium, campaign });
+    // Attribution counting must never take down a page: a DB hiccup (quota,
+    // connectivity, missing migration) is logged and swallowed so the
+    // visitor still gets their 200. The landing cookie is still set below.
+    try {
+      await recordLanding({ source, medium, campaign });
+    } catch (err) {
+      console.error("[first-touch] recordLanding failed (swallowed):", err);
+    }
     if (!existingCookie) {
       const touch: FirstTouch = { source, medium, campaign, at: new Date().toISOString() };
       response.cookies.set(FIRST_TOUCH_COOKIE, JSON.stringify(touch), {
@@ -130,14 +137,25 @@ async function applyFirstTouch(
       });
     }
   } else if (existingCookie && session?.user?.id) {
+    let touch: FirstTouch | null = null;
     try {
-      const touch = JSON.parse(existingCookie) as FirstTouch;
-      await recordFirstTouchForUser(session.user.id, touch);
-      response.cookies.delete(FIRST_TOUCH_COOKIE);
+      touch = JSON.parse(existingCookie) as FirstTouch;
     } catch {
       // Malformed cookie (shouldn't happen, we're the only writer) — clear
       // it so it doesn't keep failing to parse on every future request.
       response.cookies.delete(FIRST_TOUCH_COOKIE);
+      touch = null;
+    }
+    if (touch) {
+      try {
+        await recordFirstTouchForUser(session.user.id, touch);
+        response.cookies.delete(FIRST_TOUCH_COOKIE);
+      } catch (err) {
+        // Persistence failing is logged and swallowed; keep the cookie so
+        // the next authenticated request can retry instead of losing the
+        // attribution permanently.
+        console.error("[first-touch] recordFirstTouchForUser failed (swallowed):", err);
+      }
     }
   }
 

@@ -32,5 +32,5 @@ No new vendor or tracking enabled until founder confirms. Synthetic preview test
 - CAC / attributed revenue: Approved campaign spend ÷ acquired paid customers; net/recognized revenue as applicable; deduplicate, mark unattributed/unknown.
 
 ## Known blockers / dependencies (G-H0)
-- `app.casewhy.com` returns HTTP 500 on ANY request carrying `utm_source` (Claude Code handoff, 29 Dec 2026, in progress in `/home/peter/casewhy` repo by another OpenCode session). This directly breaks AC11 (Hub→app attribution with campaign params) for Immigration. Record as owner-blocked dependency; do not attempt to fix from this worktree.
-- Consent vendor/configuration not yet confirmed (founder decision pending).
+- `app.casewhy.com` returns HTTP 500 on ANY request carrying `utm_source` (Claude Code handoff, 29 Dec 2026, in progress in `/home/peter/casewhy` repo by another OpenCode session). This directly breaks AC11 (Hub→app attribution with campaign params) for Immigration. Record as owner-blocked dependency; do not attempt to fix from this worktree. (Coordinator could not reproduce on 29 Dec 2026; re-test in G-H2/G-H3.)
+- Analytics consent vendor DEFERRED by Peter (2026-12-29): no live vendor yet. Build event-firing code per the spec contract (hub_page_view, hub_product_click, etc.) but point it at a stub/console-log, not a real vendor SDK, until Peter picks one later. No tracking enabled in production until vendor + consent are approved.

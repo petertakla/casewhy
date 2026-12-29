@@ -13,6 +13,6 @@ CaseWhy builds specialized tools to make complex public-program processes easier
 - Contact CaseWhy → /contact
 
 ## Build/verify
-- Verify legal entity name, claims, contact details and founder bio before publication.
+- Legal entity: CaseWhy LLC (confirmed). Founder bio, business contact details and media contact are PLACEHOLDERS pending Peter providing final text — mark clearly as placeholder content.
 - No invented team, awards, partners or metrics.
-- Owner-blocked: legal entity name, founder bio, contact details to be confirmed by Peter.
+- Owner-blocked: founder bio, business contact details, media contact (placeholders in place).

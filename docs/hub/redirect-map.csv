@@ -6,7 +6,7 @@ source,destination,status,type,reason,owner,approval_needed
 /disability,/disability,404,new,New product landing page (P0),OC2/Claude,Peter G-H1
 /benefits,/benefits,404,new,New product landing page (P0),OC2/Claude,Peter G-H1
 /individuals,/individuals,404,new,B2C need-based router (P0),OC2/Claude,Peter G-H1
-/organizations,/organizations,404,new,CONFLICT: currently 301->/uscis/organizations (vercel.json). New spec wants /organizations = Commercial + community router. Remove/change existing redirect. Requires founder approval (AC05),OC3/Claude,Peter explicit
+/organizations,/organizations,404,new,Commercial + community router (P0). Redirect /organizations -> /uscis/organizations REMOVED by fbf7feb with founder approval; /uscis/organizations still reachable at its own URL.,OC3/Claude,Resolved 2026-12-29 (AC05)
 /organizations/immigration,/organizations/immigration,404,new,Audience landing (P1),OC3/Claude,Peter G-H1
 /organizations/appeals,/organizations/appeals,404,new,Audience landing; link to existing /appeals/enterprise (no duplicate sales copy) (P1),OC3/Claude,Peter G-H1
 /organizations/disability,/organizations/disability,404,new,Audience landing (P1),OC3/Claude,Peter G-H1
@@ -31,7 +31,7 @@ source,destination,status,type,reason,owner,approval_needed
 /employers,/uscis/employers,301,legacy-redirect,Existing vercel redirect; retain,Claude,none
 /caseworkers,/uscis/caseworkers,301,legacy-redirect,Existing vercel redirect; retain,Claude,none
 /schools,/uscis/schools,301,legacy-redirect,Existing vercel redirect; retain,Claude,none
-/organizations,/uscis/organizations,301,legacy-redirect,CONFLICT with new /organizations router; must remove/change. See above,Claude,Peter explicit
+/organizations,/uscis/organizations,301 (REMOVED),legacy-redirect,Redirect removed by fbf7feb (founder approval). /uscis/organizations retained at its own URL; /organizations is now a new route.,Claude,Resolved 2026-12-29
 /snfm,https://.../appeals/facilities/skilled-nursing?utm...,302,legacy-redirect,Campaign short-link (non-permanent); retain,Claude,none
 /hh,https://.../appeals/facilities/home-health?utm...,302,legacy-redirect,Campaign short-link; retain,Claude,none
 /hospice,https://.../appeals/facilities/hospice?utm...,302,legacy-redirect,Campaign short-link; retain,Claude,none

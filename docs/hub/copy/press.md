@@ -16,4 +16,4 @@ Explore current information about CaseWhy and its four products. Find approved b
 - Preserve downloads, licenses and URLs.
 - Refresh all four product descriptions, logos and approved brand use.
 - Do not fabricate press coverage.
-- Owner-blocked: media contact details, approved press kit.
+- Media contact details and press kit are PLACEHOLDERS pending Peter providing final details. Legal entity: CaseWhy LLC.

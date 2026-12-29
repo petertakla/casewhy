@@ -14,4 +14,4 @@ For product questions, use your product's support channel. For business or commu
 ## Build/verify
 - Prefer routing over a new form. If existing form is reused, validate server-side allowed fields, spam/rate limits, privacy notice, accessible confirmation and no sensitive-data requests.
 - Product support channels: appeals-help@casewhy.com (Appeals), privacy@casewhy.com, terms@casewhy.com, plus per-product support.
-- Owner-blocked: confirm approved business contact endpoint.
+- Business contact endpoint is a PLACEHOLDER pending Peter providing final details. Legal entity: CaseWhy LLC.

@@ -564,7 +564,6 @@ function header(currentLineId, currentSharedId, siteLinkOverride, currentPath) {
       <span class="line-switch">
 ${primaryNavLinks}
       </span>
-      <a class="site-link" href="${siteLink.href}?utm_source=hub&utm_medium=header" target="_blank" rel="noopener noreferrer">${siteLink.label} ↗</a>
       ${currentLineId === "appeals"
         ? `<a class="site-link" href="https://appeals.casewhy.com/pricing?utm_source=hub&utm_medium=nav" target="_blank" rel="noopener noreferrer">Appeals pricing ↗</a>`
         : ""
@@ -1769,8 +1768,7 @@ ${REPORT_CLICK_SCRIPT}
 }
 
 function homePage() {
-  const body = `  <p class="eyebrow">CaseWhy</p>
-  <h1>Navigate complex decisions with clarity</h1>
+  const body = `  <h1>Navigate complex decisions with clarity</h1>
   <p class="sub">CaseWhy helps individuals, families and organizations understand and prepare for important immigration, Medicare appeals, disability and Social Security benefits processes.</p>
 
   <p class="free-line"><a class="cta" href="${ORIGIN}/products">Explore our solutions</a> <a class="cta" href="${ORIGIN}/organizations">For organizations</a></p>
@@ -1813,7 +1811,6 @@ function homePage() {
   </div>
 
   <p class="free-line">Guided preparation. Clear next steps. Transparent service limitations.</p>
-  <p class="sub"><a href="${ORIGIN}/uscis">Immigration professionals, employers, schools and organizations &rarr;</a></p>
   <p class="disclaimer">CaseWhy is an independent service, not a government agency. Tools provide information and preparation support; official agencies make decisions.</p>`;
   return pageHtml({
     path: "/",

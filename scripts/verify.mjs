@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 
-const { lines, pages, companyPages, redirects } = JSON.parse(
+const { lines, pages, companyPages, redirects, primaryNav } = JSON.parse(
   readFileSync(join(__dirname, "pages.json"), "utf8")
 );
 
@@ -121,14 +121,21 @@ for (const l of lines) {
   check(`root links to ${l.path} (${l.rootCardTitle})`, root.includes(`href="${ORIGIN}${l.path}"`));
 }
 
-console.log("\n== Nav line-switch present on every page type ==");
-const sampleIds = ["/", "/uscis", "/appeals", "/appeals/counselors", "/uscis/attorneys", "/press", "/resources", "/brand"];
+console.log("\n== Primary nav present on every page type ==");
+// G-H1 (Dec 2026) — Peter approved replacing the old USCIS+Appeals
+// line-switch with a curated primary nav (Products/Individuals/
+// Organizations/Partners/Resources); redirect-map.csv says explicitly
+// "/uscis ... no USCIS nav label (retain route)" — so /uscis and /appeals
+// stay live but are deliberately no longer in the global nav. Press/Brand
+// moved to the footer only, per Peter's own approved footer preview
+// ("About · Contact · Press · Brand · Privacy · Terms").
+const sampleIds = ["/", "/uscis", "/appeals", "/appeals/counselors", "/uscis/attorneys", "/press", "/resources", "/brand", "/products", "/about"];
 for (const path of sampleIds) {
   const html = read(path);
   check(`${path} exists`, html !== null);
   if (html) {
-    check(`${path} nav has USCIS + Appeals switch`, html.includes(`href="${ORIGIN}/uscis"`) && html.includes(`href="${ORIGIN}/appeals"`));
-    check(`${path} nav has shared items (Press/Resources/Brand)`, ["/press", "/resources", "/brand"].every((s) => html.includes(`href="${ORIGIN}${s}"`)));
+    check(`${path} nav has the primary nav (Products/Individuals/Organizations/Partners/Resources)`, primaryNav.every((n) => html.includes(`href="${ORIGIN}${n.path}"`)));
+    check(`${path} footer has the approved legal/trust links (About/Contact/Press/Brand/Privacy/Terms)`, ["/about", "/contact", "/press", "/brand", "/privacy", "/terms"].every((s) => html.includes(`href="${ORIGIN}${s}"`)));
   }
 }
 

@@ -34,6 +34,13 @@
       "disclaimer": "CaseWhy Appeals is not affiliated with or endorsed by Medicare, CMS, or any health plan, and is not a law firm."
     }
   ],
+  "primaryNav": [
+    { "path": "/products", "navLabel": "Products" },
+    { "path": "/individuals", "navLabel": "Individuals" },
+    { "path": "/organizations", "navLabel": "Organizations" },
+    { "path": "/partners", "navLabel": "Partners" },
+    { "path": "/resources", "navLabel": "Resources" }
+  ],
   "pages": [
     {
       "id": "uscis-attorneys",
@@ -424,6 +431,144 @@
       "titleTag": "For Hospices \u2014 Medicare Discharge Appeals | CaseWhy Hub",
       "description": "A hospice discharge for no longer being terminally ill carries the same fast-review right as any ending service. Pay per case, no monthly fee.",
       "navGroup": "Healthcare Providers"
+    },
+    {
+      "id": "immigration",
+      "line": null,
+      "path": "/immigration",
+      "content": "immigration",
+      "navLabel": "Immigration",
+      "titleTag": "CaseWhy Immigration | Case Information & Tracking",
+      "description": "Explore CaseWhy Immigration for USCIS case information, processing guidance and tracking tools.",
+      "siteLink": { "href": "https://www.casewhy.com", "label": "casewhy.com" }
+    },
+    {
+      "id": "disability",
+      "line": null,
+      "path": "/disability",
+      "content": "disability",
+      "navLabel": "Disability",
+      "titleTag": "CaseWhy Disability | SSDI & SSI Preparation",
+      "description": "Explore guided preparation for SSDI and SSI disability applications, evidence and appeals.",
+      "siteLink": { "href": "https://disability.casewhy.com", "label": "disability.casewhy.com" }
+    },
+    {
+      "id": "benefits",
+      "line": null,
+      "path": "/benefits",
+      "content": "benefits",
+      "navLabel": "Benefits",
+      "titleTag": "CaseWhy Benefits | Social Security Benefits Planning",
+      "description": "Explore retirement, family and other non-disability Social Security benefit guidance and planning tools.",
+      "siteLink": { "href": "https://benefits.casewhy.com", "label": "benefits.casewhy.com" }
+    },
+    {
+      "id": "products",
+      "line": null,
+      "path": "/products",
+      "content": "products",
+      "navLabel": "Products",
+      "titleTag": "Explore CaseWhy products | CaseWhy",
+      "description": "Four specialized solutions, each designed around a different need. Choose the one that matches your situation."
+    },
+    {
+      "id": "individuals",
+      "line": null,
+      "path": "/individuals",
+      "content": "individuals",
+      "navLabel": "Individuals",
+      "titleTag": "Find the right CaseWhy solution | CaseWhy",
+      "description": "Choose what you need help with and we will direct you to the matching CaseWhy application."
+    },
+    {
+      "id": "organizations-router",
+      "line": null,
+      "path": "/organizations",
+      "content": "organizations-router",
+      "navLabel": "Organizations",
+      "titleTag": "CaseWhy for Organizations | Solutions for Organizations",
+      "description": "Explore CaseWhy tools for healthcare facilities and opportunities to collaborate on immigration, disability and benefits guidance."
+    },
+    {
+      "id": "organizations-appeals-page",
+      "line": null,
+      "path": "/organizations/appeals",
+      "content": "organizations-appeals",
+      "navLabel": "Appeals for Organizations",
+      "titleTag": "CaseWhy Appeals for Facilities | Medicare Appeal Preparation",
+      "description": "Help your facility prepare Medicare appeals consistently. Start with the deadline check and explore Facility Profile for repeat requests."
+    },
+    {
+      "id": "organizations-immigration-page",
+      "line": null,
+      "path": "/organizations/immigration",
+      "content": "organizations-immigration-interest",
+      "navLabel": "Immigration for Organizations",
+      "titleTag": "CaseWhy Immigration for Organizations | CaseWhy",
+      "description": "Exploring how immigration professionals, employers and support organizations could use CaseWhy Immigration."
+    },
+    {
+      "id": "organizations-disability-page",
+      "line": null,
+      "path": "/organizations/disability",
+      "content": "organizations-disability-interest",
+      "navLabel": "Disability for Organizations",
+      "titleTag": "CaseWhy Disability for Organizations | CaseWhy",
+      "description": "Exploring how CaseWhy Disability may support organizations helping applicants prepare SSDI and SSI claims."
+    },
+    {
+      "id": "organizations-benefits-page",
+      "line": null,
+      "path": "/organizations/benefits",
+      "content": "organizations-benefits-interest",
+      "navLabel": "Benefits for Organizations",
+      "titleTag": "CaseWhy Benefits for Organizations | CaseWhy",
+      "description": "Exploring how benefits advisors and community services could use CaseWhy Benefits to support client planning."
+    },
+    {
+      "id": "partners",
+      "line": null,
+      "path": "/partners",
+      "content": "partners",
+      "navLabel": "Partners",
+      "titleTag": "Partners | CaseWhy",
+      "description": "CaseWhy welcomes conversations with organizations that help people navigate important public programs."
+    },
+    {
+      "id": "about",
+      "line": null,
+      "path": "/about",
+      "content": "about",
+      "navLabel": "About",
+      "titleTag": "About CaseWhy",
+      "description": "CaseWhy builds specialized tools to make complex public-program processes easier to understand and prepare for."
+    },
+    {
+      "id": "contact",
+      "line": null,
+      "path": "/contact",
+      "content": "contact",
+      "navLabel": "Contact",
+      "titleTag": "Contact CaseWhy | CaseWhy",
+      "description": "For product questions, use your product's support channel. For business or community inquiries, contact CaseWhy."
+    },
+    {
+      "id": "hub-privacy",
+      "line": null,
+      "path": "/privacy",
+      "content": "hub-privacy",
+      "navLabel": "Privacy",
+      "titleTag": "Privacy | CaseWhy",
+      "description": "How the CaseWhy corporate hub handles analytics, contact handling, cookies, providers, retention and rights."
+    },
+    {
+      "id": "hub-terms",
+      "line": null,
+      "path": "/terms",
+      "content": "hub-terms",
+      "navLabel": "Terms",
+      "titleTag": "Terms | CaseWhy",
+      "description": "Terms of service for the CaseWhy corporate hub."
     }
   ],
   "companyPages": [
@@ -456,10 +601,6 @@
     {
       "from": "/attorneys",
       "to": "/uscis/attorneys"
-    },
-    {
-      "from": "/organizations",
-      "to": "/uscis/organizations"
     },
     {
       "from": "/employers",

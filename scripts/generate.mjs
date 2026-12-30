@@ -28,7 +28,7 @@ import { dirname, join } from "node:path";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 
-const { lines, pages, companyPages, redirects } = JSON.parse(
+const { lines, pages, companyPages, redirects, primaryNav } = JSON.parse(
   readFileSync(join(__dirname, "pages.json"), "utf8")
 );
 const partnerKit = readFileSync(join(__dirname, "content", "_partner-kit.html"), "utf8");
@@ -518,7 +518,7 @@ const CSS = `
 // casewhy.com as the neutral default.
 const DEFAULT_SITE_LINK = { href: "https://www.casewhy.com", label: "casewhy.com" };
 
-function header(currentLineId, currentSharedId, siteLinkOverride) {
+function header(currentLineId, currentSharedId, siteLinkOverride, currentPath) {
   // PER-PAGE OVERRIDE, 15 Oct 2026, Peter: the families page showed the Desk
   // link at the top and he asked for the right one instead.
   //
@@ -533,16 +533,19 @@ function header(currentLineId, currentSharedId, siteLinkOverride) {
   // Per-page rather than per-line because the line is still overwhelmingly
   // professional: twelve of its thirteen pages want the Desk.
   const siteLink = siteLinkOverride ?? lines.find((l) => l.id === currentLineId)?.siteLink ?? DEFAULT_SITE_LINK;
-  const lineLinks = lines
+  // PRIMARY NAV REPLACES line-switch/sharedLinks, G-H1 (Dec 2026). Peter,
+  // choosing the new IA over "keep everything in the header": "Products /
+  // Individuals / Organizations / Partners / Resources" in the header;
+  // About/Contact/Press/Brand/Privacy/Terms move to the footer only. The old
+  // line-switch (direct uscis/appeals links) is gone from the GLOBAL nav —
+  // redirect-map.csv says so explicitly for /uscis ("no USCIS nav label,
+  // retain route") — but each line's own sub-pages are still reachable from
+  // cards on that line's own home page (linePage()'s audience grid), so
+  // nothing is orphaned by removing the shortcut.
+  const primaryNavLinks = primaryNav
     .map(
-      (l) =>
-        `        <a href="${ORIGIN}${l.path}"${l.id === currentLineId ? ' aria-current="page"' : ""}>${l.navLabel}</a>`
-    )
-    .join("\n");
-  const sharedLinks = companyPages
-    .map(
-      (p) =>
-        `      <a class="shared-link" href="${ORIGIN}${p.path}"${p.id === currentSharedId ? ' aria-current="page"' : ""}>${p.navLabel}</a>`
+      (n) =>
+        `        <a href="${ORIGIN}${n.path}"${n.path === currentPath ? ' aria-current="page"' : ""}>${n.navLabel}</a>`
     )
     .join("\n");
   return `<header>
@@ -556,9 +559,8 @@ function header(currentLineId, currentSharedId, siteLinkOverride) {
     </a>
     <nav class="main">
       <span class="line-switch">
-${lineLinks}
+${primaryNavLinks}
       </span>
-${sharedLinks}
       <a class="site-link" href="${siteLink.href}?utm_source=hub&utm_medium=header" target="_blank" rel="noopener noreferrer">${siteLink.label} ↗</a>
       ${currentLineId === "appeals"
         ? `<a class="site-link" href="https://appeals.casewhy.com/pricing?utm_source=hub&utm_medium=nav" target="_blank" rel="noopener noreferrer">Appeals pricing ↗</a>`
@@ -572,21 +574,29 @@ ${sharedLinks}
 function footer() {
   return `<footer>
   <div class="wrap">
-    <p class="app-line">CaseWhy — the USCIS tracker: <a href="https://www.casewhy.com?utm_source=hub&utm_medium=footer">casewhy.com</a> · CaseWhy Appeals: <a href="https://appeals.casewhy.com?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">appeals.casewhy.com</a> · Appeals Desk: <a href="https://appeals.casewhy.com/desk?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">appeals.casewhy.com/desk</a></p>
-    <p class="app-line">USCIS help: <a href="https://app.casewhy.com/get-help?utm_source=hub&utm_medium=footer">app.casewhy.com/get-help</a> · Appeals help: <a href="mailto:appeals-help@casewhy.com">appeals-help@casewhy.com</a></p>
+    <p class="app-line">CaseWhy Immigration: <a href="https://www.casewhy.com?utm_source=hub&utm_medium=footer">casewhy.com</a> · CaseWhy Appeals: <a href="https://appeals.casewhy.com?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">appeals.casewhy.com</a> · CaseWhy Disability: <a href="https://disability.casewhy.com?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">disability.casewhy.com</a> · CaseWhy Benefits: <a href="https://benefits.casewhy.com?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">benefits.casewhy.com</a></p>
+    <p class="app-line">Appeals Desk: <a href="https://appeals.casewhy.com/desk?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">appeals.casewhy.com/desk</a> · USCIS help: <a href="https://app.casewhy.com/get-help?utm_source=hub&utm_medium=footer">app.casewhy.com/get-help</a> · Appeals help: <a href="mailto:appeals-help@casewhy.com">appeals-help@casewhy.com</a></p>
     <p>CaseWhy LLC, 7901 4th St N, Ste 300, St. Petersburg, FL 33702, US</p>
     <div class="links">
-      <a href="${ORIGIN}/resources">Resources</a>
+      <!-- FOOTER SHAPE, G-H1 (Dec 2026) — Peter's own approved preview:
+           "About · Contact · Press · Brand · Privacy · Terms". Resources
+           moved to the primary nav (header()) so it isn't repeated here. -->
+      <a href="${ORIGIN}/about">About</a>
+      <a href="${ORIGIN}/contact">Contact</a>
+      <a href="${ORIGIN}/press">Press</a>
       <a href="${ORIGIN}/brand">Brand</a>
       <!-- THE DOCUMENTS THEMSELVES, not only an address to write to. Until 30
            Oct 2026 this footer offered privacy@ and terms@ and nothing to read:
-           a visitor who wanted to know the terms got a mailbox. Both documents
-           exist and are rendered from plain files on the app, so they are
-           linked rather than copied — a second copy on this site would drift,
-           and a permanence promise sat on the enterprise page for weeks for
-           exactly that reason, one repo away from the guard that forbids it. -->
-      <a href="https://appeals.casewhy.com/terms?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">Terms of Service</a>
-      <a href="https://appeals.casewhy.com/privacy?utm_source=hub&utm_medium=footer" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+           a visitor who wanted to know the terms got a mailbox.
+           G-H1 (Dec 2026): these now point at the Hub's OWN /privacy and
+           /terms (deliberately thin — see hub-privacy.html/hub-terms.html),
+           which in turn link out to each of the four products' own policy.
+           Linking a single product's policy here (as this footer did before,
+           pointing only at appeals.casewhy.com) was already wrong once four
+           products exist — a visitor reading the Hub's own terms should not
+           land on just one product's. -->
+      <a href="${ORIGIN}/terms">Terms of Service</a>
+      <a href="${ORIGIN}/privacy">Privacy Policy</a>
       <a href="mailto:privacy@casewhy.com">privacy@casewhy.com</a>
       <a href="mailto:terms@casewhy.com">terms@casewhy.com</a>
     </div>
@@ -1659,7 +1669,7 @@ ${socialMeta({ path, titleTag, description, ogImage })}
 ${jsonLd}</head>
 <body>
 
-${header(currentLineId, currentSharedId, siteLink)}
+${header(currentLineId, currentSharedId, siteLink, path)}
 
 <main class="wrap">
 ${body}
@@ -1942,7 +1952,12 @@ for (const line of lines) {
 }
 
 for (const p of pages) {
-  const line = lineOf(p.line);
+  // `line: null` is a real, deliberate value (G-H1, Dec 2026) — one of the new
+  // corporate-site top-level pages (/immigration, /products, /about, ...)
+  // that isn't nested under either partner line. `lineOf(null)` finds
+  // nothing, which used to crash on `.id`; standalone pages pass through
+  // with no line context instead.
+  const line = p.line ? lineOf(p.line) : null;
   writePage(
     p.path,
     pageHtml({
@@ -1950,7 +1965,7 @@ for (const p of pages) {
       titleTag: p.titleTag,
       description: p.description,
       contentId: p.content,
-      currentLineId: line.id,
+      currentLineId: line ? line.id : null,
       currentSharedId: null,
       ogImage: p.ogImage,
       draft: p.draft,

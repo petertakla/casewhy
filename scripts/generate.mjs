@@ -1815,7 +1815,10 @@ ${REPORT_CLICK_SCRIPT}
 }
 
 function homePage() {
-  const body = `  <h1>Navigate complex decisions with clarity</h1>
+  const body = `  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"CaseWhy","url":"https://casewhyhub.com","logo":"https://casewhyhub.com/brand/mark.svg","founder":{"@type":"Person","name":"Peter"},"foundingDate":"2026","email":"peter@casewhy.com","address":{"@type":"PostalAddress","streetAddress":"7901 4th St N, Ste 300","addressLocality":"St. Petersburg","addressRegion":"FL","postalCode":"33702","addressCountry":"US"}}
+  </script>
+  <h1>Navigate complex decisions with clarity</h1>
   <p class="sub">CaseWhy helps individuals, families and organizations understand and prepare for important immigration, Medicare appeals, disability and Social Security benefits processes.</p>
 
   <p class="free-line"><a class="cta" href="${ORIGIN}/products">Explore our solutions</a> <a class="cta" href="${ORIGIN}/organizations">For organizations</a></p>

@@ -210,6 +210,12 @@ function AuthHeaderInner() {
                 {isSpanish ? "Cómo funciona" : "How it works"}
               </a>
               <a
+                href="https://app.casewhy.com/plus?utm_source=hub&utm_medium=referral&utm_campaign=immigration&utm_content=plus"
+                className="inline-flex items-center gap-1 text-muted hover:text-foreground"
+              >
+                CaseWhy <PlusBadge size="sm" />
+              </a>
+              <a
                 href={isSpanish ? "https://casewhy.com/es/privacy.html" : "https://casewhy.com/privacy.html"}
                 className="text-muted hover:text-foreground"
               >

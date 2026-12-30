@@ -3776,3 +3776,7 @@ Written from the CaseWhy Appeals Claude Code session (`/home/peter/appeals`), no
 ## Round 136c, DONE Dec 30 — full marketing menu added to app signed-out header
 
 Peter follow-up: app header must show the full menu (How it works | Privacy | Create account | Get Help | Sign in), not just Get Help | Resources | Sign in. Added How it works (→ casewhy.com/#how-it-works), Privacy (→ casewhy.com/privacy.html), and Create account (→ /auth/sign-up) to the signed-out branch of AuthHeader.tsx, ahead of the existing Get Help / Resources / Sign in. Signed-in branch unchanged (app nav). tsc clean.
+
+## Round 136d, DONE Dec 30 — CaseWhy Plus pill nav item added to signed-out header
+
+Added "CaseWhy Plus" pill nav item immediately after "How it works" in the signed-out branch of AuthHeader.tsx, using the existing PlusBadge component (green pill, matching the /plus nav convention). Links to the exact UTM-tracked URL https://app.casewhy.com/plus?utm_source=hub&utm_medium=referral&utm_campaign=immigration&utm_content=plus (linked as-is, no query manipulation). tsc clean.

@@ -11,14 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # Round 111 follow-up — the founder is "Peter" everywhere CaseWhy
-      # publishes, never the last name. Fails the build if it appears
-      # anywhere in the committed site (source templates or generated
-      # output), same standing rule as the main app's check:founder-name.
-      - name: Check for founder last name
-        run: |
-          if grep -rn "Takla" --exclude-dir=.git --exclude-dir=.github .; then
-            echo "Founder-name check failed -- last name found above. The founder is \"Peter\" everywhere CaseWhy publishes."
-            exit 1
-          fi
-          echo "Founder-name check passed."
+      # RETIRED, 2026-12-30. Round 111's rule ("the founder is 'Peter'
+      # everywhere CaseWhy publishes, never the last name") is reversed:
+      # Peter, first "first-name only, correct the brief," then, after
+      # seeing /about and /contact built to that rule: "revert to Peter
+      # Takla everywhere." The full name is now deliberately published.
+      # Job kept (rather than deleted) in case branch protection expects
+      # this status check to run; it's a no-op now. The main app's own
+      # check:founder-name (a different repo) was not touched by this.
+      - name: Founder-name check (retired, always passes)
+        run: echo "Founder-name check retired 2026-12-30 -- full name is now deliberately published."

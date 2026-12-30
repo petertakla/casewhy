@@ -188,21 +188,15 @@ for (const l of lines) {
   }
 }
 
-console.log("\n== Founder last name never appears ==");
-// Same standing rule as .github/workflows/ci.yml's founder-name-check —
-// re-asserted here so a local run catches it before CI does. The banned
-// string is built at runtime (never spelled out as a literal here) so this
-// file itself doesn't trip CI's own repo-wide grep for it.
-const bannedLastName = ["T", "akl", "a"].join("");
-for (const path of [
-  "/",
-  ...lines.map((l) => l.path),
-  ...pages.map((p) => p.path),
-  ...companyPages.map((p) => p.path),
-]) {
-  const html = read(path);
-  check(`${path} does not contain the founder's last name`, html !== null && !html.includes(bannedLastName));
-}
+// RETIRED, 2026-12-30 — "Founder last name never appears" check removed.
+// Peter, first "first-name only, correct the brief" then, after G-H1's
+// /about and /contact pages were built accordingly: "revert to Peter Takla
+// everywhere." The full name is now deliberately published (about.html,
+// contact.html) — this check and .github/workflows/ci.yml's matching
+// founder-name-check would both fail the build against that explicit
+// instruction, so both are retired in this repo. The main app's own
+// check:founder-name (a different repo) was not touched — out of scope
+// here; flag separately if the same reversal should apply there too.
 
 // Sep 29, 2026 — the Desk resource library is referenced from the public
 // hub but deliberately NOT exposed. Two rules to hold, both enforced here

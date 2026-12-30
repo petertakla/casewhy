@@ -557,7 +557,6 @@ function header(currentLineId, currentSharedId, siteLinkOverride, currentPath) {
       <img src="/brand/mark.svg" alt="">
       <span class="lockup">
         <span class="name">Case<span>Why</span> Hub</span>
-        <span class="tagline">Partner with CaseWhy</span>
       </span>
     </a>
     <nav class="main">
@@ -583,6 +582,10 @@ function footer() {
       <!-- FOOTER SHAPE, G-H1 (Dec 2026) — Peter's own approved preview:
            "About · Contact · Press · Brand · Privacy · Terms". Resources
            moved to the primary nav (header()) so it isn't repeated here. -->
+      <a href="${ORIGIN}/individuals">Individuals</a>
+      <a href="${ORIGIN}/organizations">Organizations</a>
+      <a href="${ORIGIN}/partners">Partners</a>
+      <a href="${ORIGIN}/resources">Resources</a>
       <a href="${ORIGIN}/about">About</a>
       <a href="${ORIGIN}/contact">Contact</a>
       <a href="${ORIGIN}/press">Press</a>

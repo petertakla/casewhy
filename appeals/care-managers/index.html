@@ -632,14 +632,52 @@
   } catch (e) { /* noop */ }
   gtag('config', 'G-H75Q740NR1', { anonymize_ip: true });
 
+  // First-touch UTM attribution (AC12 gap #3): capture inbound campaign
+  // params on the landing page and persist for the session so multi-page
+  // journeys (home -> product page -> outbound CTA) keep the original
+  // attribution. First-touch wins: never overwrite an existing session value.
+  (function () {
+    try {
+      var incoming = new URLSearchParams(location.search);
+      var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+      var hasAny = keys.some(function (k) { return incoming.get(k); });
+      if (hasAny) {
+        var stored = {};
+        try { stored = JSON.parse(sessionStorage.getItem('cw_utm') || '{}') || {}; } catch (e) { stored = {}; }
+        var merged = Object.assign({}, stored);
+        keys.forEach(function (k) {
+          var v = incoming.get(k);
+          if (v && !merged[k]) merged[k] = v; // first-touch: don't overwrite
+        });
+        sessionStorage.setItem('cw_utm', JSON.stringify(merged));
+      }
+    } catch (e) { /* storage may be unavailable; attribution is best-effort */ }
+  })();
+
+  function cwGetUtm() {
+    try {
+      var stored = JSON.parse(sessionStorage.getItem('cw_utm') || '{}') || {};
+      var out = {};
+      // map to spec field names
+      if (stored.utm_source) out.source = stored.utm_source;
+      if (stored.utm_medium) out.medium = stored.utm_medium;
+      if (stored.utm_campaign) out.campaign = stored.utm_campaign;
+      if (stored.utm_content) out.content = stored.utm_content;
+      return out;
+    } catch (e) { return {}; }
+  }
+
   var TRACK_ALLOWLIST = ['page_key','audience','source','medium','campaign','content','product','cta_id','placement','destination_host','org_type','channel'];
   window.trackEvent = function (name, params) {
     try {
+      // Merge first-touch UTM attribution (AC12 gap #3) without overwriting
+      // anything the caller set explicitly.
+      var merged = Object.assign({}, cwGetUtm(), params || {});
       var clean = {};
-      if (params) {
-        for (var k in params) {
-          if (Object.prototype.hasOwnProperty.call(params, k) && TRACK_ALLOWLIST.indexOf(k) !== -1) {
-            var v = params[k];
+      if (merged) {
+        for (var k in merged) {
+          if (Object.prototype.hasOwnProperty.call(merged, k) && TRACK_ALLOWLIST.indexOf(k) !== -1) {
+            var v = merged[k];
             if (typeof v === 'string') clean[k] = v.slice(0, 120);
             else if (typeof v === 'number' || typeof v === 'boolean') clean[k] = v;
           }

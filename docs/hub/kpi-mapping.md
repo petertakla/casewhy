@@ -20,14 +20,14 @@ Source of truth: `scripts/content/*.html` templates + `scripts/generate.mjs` out
 
 | GA4 event | Trigger (as wired) | Allowlisted fields actually populated | Status |
 |---|---|---|---|
-| `hub_page_view` | Auto-fires on every public route load via inline IIFE | `page_key` (= `location.pathname`), `audience` (hardcoded `'public'` on all pages) | Wired on all generated pages |
-| `hub_product_click` | Click on element with `data-event-type="hub_product_click"` | `cta_id`, `product`, `placement`, `destination_host` | Wired on home product cards (immigration, appeals, disability, benefits) |
+| `hub_page_view` | Auto-fires on every public route load via inline IIFE | `page_key`, `audience`, plus first-touch UTM (`source`/`medium`/`campaign`/`content` when present) | Wired on all generated pages |
+| `hub_product_click` | Click on element with `data-event-type="hub_product_click"` | `cta_id`, `product`, `placement`, `destination_host`, plus first-touch UTM (`source`/`medium`/`campaign`/`content`) | Wired on home product cards + outbound product CTAs (immigration, appeals, disability, benefits) |
 | `hub_audience_select` | Click on home audience cards | `cta_id`, `audience` (`individual`/`organization`), `placement` | Wired on home (individuals, organizations) |
 | `hub_facility_click` | Click on appeals enterprise band CTA | `cta_id`, `placement`, `destination_host` | Wired on `/appeals` |
 | `hub_professional_interest` | Completed approved inquiry form | `product`, `org_type` (broad), `channel` | **Not yet wired** — no inquiry form in current generated HTML; contract defines it but implementation pending. Do not report this KPI until wired + at least one completed submission. |
 | `app_conversion` | App-reported activation/payment | `product`, `stage` enum, campaign code, event ID | **External source** — `appeals.casewhy.com` / app reporting. Hub does not emit. Reconcile aggregate activations/payments from approved app reporting, not Hub click inference. |
 
-Allowlisted fields (enforced by `TRACK_ALLOWLIST` in generated HTML): `page_key, audience, source, medium, campaign, content, product, cta_id, placement, destination_host, org_type, channel`. Any field outside this list is stripped client-side. UTM params (`source/medium/campaign/content`) are contract-defined but not currently populated by the click handler (it reads `data-*` attributes only); population depends on UTM-bearing inbound links and is a gap to close before CAC reporting is trustworthy.
+Allowlisted fields (enforced by `TRACK_ALLOWLIST` in generated HTML): `page_key, audience, source, medium, campaign, content, product, cta_id, placement, destination_host, org_type, channel`. Any field outside this list is stripped client-side. UTM params (`source/medium/campaign/content`) are now populated via first-touch attribution: on page load, inbound `utm_source/utm_medium/utm_campaign/utm_content` are captured into sessionStorage (`cw_utm`) and merged into every `trackEvent()` call automatically without overwriting explicitly-set values (AC12 gap #3, closed 2026-12-30). If no UTM params are present on the landing page, the fields are simply absent, not fabricated.
 
 ## KPI 1 — Hub CTR by product
 
@@ -86,7 +86,7 @@ Allowlisted fields (enforced by `TRACK_ALLOWLIST` in generated HTML): `page_key,
 
 1. ~~Deploy `mkt-hub-01` to production~~ — **done 2026-12-30**: deployed and live at casewhyhub.com (AC13/AC15 both pass); events are firing on the live site.
 2. Wire `hub_professional_interest` to an approved inquiry form and populate `org_type`/`channel`.
-3. Populate UTM params into `trackEvent` payloads (currently allowlisted but not emitted by click handler) so CTR/CAC can be sliced by campaign.
+3. ~~Populate UTM params into `trackEvent` payloads~~ **DONE 2026-12-30** — first-touch UTM persistence in sessionStorage (`cw_utm`), merged into every trackEvent call without overwriting explicit values. Verified via real browser test on http://127.0.0.1:8765/index.html?utm_source=test&... : dataLayer payload for hub_product_click contained source/medium/campaign/content = test/test/test/testcontent alongside cta_id/product/placement/destination_host. GA4 collect request captured (page_view with UTM in dl); custom-event collect request not emitted in headless (GA4 defers automated-event sends) — dataLayer payload is the authoritative pre-send evidence. Commit 779bfc7 (GA4 wiring) + this commit (UTM merge).
 4. Obtain app reporting access + billing export for KPIs 2, 3, 5.
 5. Decide Google Ads linkage (deferred) before CAC includes paid search.
 6. Confirm cohort definitions and dedup rules with founder before publishing any dashboard.

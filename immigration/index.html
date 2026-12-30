@@ -51,6 +51,11 @@
   }
   a{color:var(--brand-600);}
   @media (prefers-color-scheme: dark){ a{color:var(--brand-400);} }
+  /* Skip link + focus indicators (AC09) */
+  .skip-link{position:absolute;left:-9999px;top:0;padding:8px 12px;background:var(--surface);color:var(--foreground);z-index:100;border:1px solid var(--border-strong);border-radius:6px;font-weight:600;}
+  .skip-link:focus{left:12px;top:12px;}
+  :focus-visible{outline:2px solid var(--brand-600);outline-offset:2px;}
+  @media (prefers-color-scheme: dark){ :focus-visible{outline-color:var(--brand-400);} }
   .wrap{max-width:820px;margin:0 auto;padding:0 24px;}
   header{position:sticky;top:0;z-index:10;padding:18px 0;border-bottom:1px solid var(--border);background:color-mix(in srgb, var(--surface) 80%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
   header .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
@@ -63,7 +68,7 @@
   nav.main{display:flex;align-items:center;gap:16px;font-size:0.88rem;font-weight:600;flex-wrap:wrap;}
   nav.main a{color:var(--muted);text-decoration:none;}
   nav.main a:hover{color:var(--foreground);}
-  nav.main .line-switch{display:inline-flex;gap:2px;background:var(--surface-2);border-radius:9px;padding:3px;}
+  nav.main .line-switch{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--surface-2);border-radius:9px;padding:3px;}
   nav.main .line-switch a{padding:5px 12px;border-radius:6px;color:#4b5563;}
   @media (prefers-color-scheme: dark){ nav.main .line-switch a{color:var(--muted);} }
   nav.main .line-switch a[aria-current="page"]{background:var(--surface);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,0.06);}
@@ -499,6 +504,7 @@
   </script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 
 <header>
   <div class="wrap">
@@ -522,7 +528,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
   <p class="eyebrow">CaseWhy Hub</p>
   <h1>Understand and track your immigration journey</h1>
   <p class="sub">Find practical information about USCIS cases, processing times and next steps with CaseWhy Immigration. Follow the guidance that applies to your situation.</p>

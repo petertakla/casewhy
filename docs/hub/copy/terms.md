@@ -15,4 +15,4 @@ Hub terms must accurately reflect the actual site and link to product-specific t
 - No legal drafting by implication.
 - Owner-blocked: legal review and approval.
 - Legal entity: CaseWhy LLC. Registered address: 7901 4th St N, Ste 300, St. Petersburg, FL 33702. Contact: Peter Takla, peter@casewhy.com.
-- Founder bio provided by Peter 2026-12-29 (see about.md for verbatim text). Media contact remains the only PLACEHOLDER.
+- Founder bio provided by Peter 2026-12-29 (see about.md for verbatim text). Media contact: Peter Takla, peter@casewhy.com (provided 2026-12-30). No remaining placeholders.

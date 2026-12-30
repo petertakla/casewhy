@@ -93,15 +93,15 @@
      the same vocabulary the facility pages already use. */
   .ent-band{border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-2);padding:26px 28px;margin:44px 0 8px;}
   .ent-band h2{margin:6px 0 6px;font-size:1.42rem;line-height:1.24;letter-spacing:-0.015em;}
-  .ent-band .sub{margin:0;color:var(--muted);font-size:0.95rem;max-width:38rem;}
+  .ent-band .sub{margin:0;color:var(--foreground);font-size:0.95rem;max-width:38rem;opacity:0.85;}
   .ent-band .reasons{display:grid;gap:14px;margin:22px 0 22px;grid-template-columns:1fr;}
   @media (min-width:760px){ .ent-band .reasons{grid-template-columns:repeat(3,1fr);} }
   .ent-band .reasons div{border-left:2px solid var(--brand-600);padding-left:12px;font-size:0.89rem;}
   .ent-band .reasons b{display:block;font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--brand-600);margin-bottom:2px;}
   .ent-band .act{display:flex;flex-wrap:wrap;align-items:center;gap:16px;}
   .ent-band .act .cta{margin-top:0;}
-  .ent-band .more{color:var(--muted);font-size:0.9rem;}
-  .ent-band .more a{color:var(--brand-600);font-weight:600;text-decoration:none;}
+  .ent-band .more{color:var(--foreground);font-size:0.9rem;opacity:0.85;}
+  .ent-band .more a{color:var(--foreground);font-weight:600;text-decoration:underline;}
   .ent-band .more a:hover{text-decoration:underline;}
   @media (prefers-color-scheme: dark){ .ent-band .reasons div{border-left-color:var(--brand-400);} }
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:48px;}
@@ -532,8 +532,8 @@
   <h2>Facts</h2>
   <ul class="checklist">
     <li><strong>What it is:</strong> a web app at app.casewhy.com that tracks USCIS cases by receipt number, explains each status in plain language with the USCIS source cited, shows published processing times and the Visa Bulletin, and flags a case that has waited longer than USCIS's published time.</li>
-    <li><strong>What's free:</strong> tracking up to three cases, status explanations, three AI questions a month, and all reference pages and help directories, with no account needed for the directories and the anonymous question box. No ads, ever.</li>
-    <li><strong>What Plus is:</strong> $9.99/month, $22.99/quarter, or $66.99/year — more tracked cases, unlimited questions, on-demand checks, a document vault, an attorney-handoff PDF, and escalation-letter drafting.</li>
+    <li><strong>What's free:</strong> tracking up to three USCIS receipt numbers for the life of your account, an automatic daily status check, status explanations, all reference pages and help directories, and the anonymous "Ask CaseWhy" question box on Get Help (its own quota, not gated by Plus). No ads, ever.</li>
+    <li><strong>What Plus is:</strong> $9.99/month, $39.99 for six months, or $69.99/year — more tracked cases (10 auto-approved, up to 25 on review), unlimited AI questions about your tracked case, on-demand status checks, a document vault, an attorney-handoff PDF, and escalation-letter drafting.</li>
     <li><strong>Languages:</strong> English and Spanish.</li>
     <li><strong>Data:</strong> receipt numbers are treated as personal information, encrypted at rest, used only to check status with USCIS and (on Plus) to draft escalation letters; no staff can view them; nothing is sold or shared (<a href="https://www.casewhy.com/privacy.html#section-2">see Section 2</a>).</li>
     <li><strong>Company:</strong> CaseWhy LLC, St. Petersburg, Florida, founded 2026. No outside funding.</li>
@@ -600,7 +600,7 @@
       <a href="mailto:terms@casewhy.com">terms@casewhy.com</a>
     </div>
     <p class="coming">Coming: creators, libraries, Español.</p>
-    <p class="disclaimer" style="font-size:0.78rem;margin-top:12px;">CaseWhy uses Google Analytics for aggregate usage measurement. We do not sell personal information. <a href="#" id="cw-optout-btn" onclick="cwOptOut();return false;">Do not sell or share my personal information</a> <span id="cw-optout-status" aria-live="polite"></span></p>
+    <p class="disclaimer" style="font-size:0.78rem;margin-top:12px;">CaseWhy uses Google Analytics for aggregate usage measurement. We do not sell personal information. <a href="#" id="cw-optout-btn" onclick="cwOptOut();return false;" style="color:inherit;text-decoration:underline;font-weight:600;">Do not sell or share my personal information</a> <span id="cw-optout-status" aria-live="polite"></span></p>
   </div>
 </footer>
 

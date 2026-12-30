@@ -203,6 +203,24 @@ function AuthHeaderInner() {
             </div>
           ) : (
             <div className="flex items-center gap-4">
+              <a
+                href={isSpanish ? "https://casewhy.com/es/#how-it-works" : "https://casewhy.com/#how-it-works"}
+                className="text-muted hover:text-foreground"
+              >
+                {isSpanish ? "Cómo funciona" : "How it works"}
+              </a>
+              <a
+                href={isSpanish ? "https://casewhy.com/es/privacy.html" : "https://casewhy.com/privacy.html"}
+                className="text-muted hover:text-foreground"
+              >
+                {isSpanish ? "Privacidad" : "Privacy"}
+              </a>
+              <Link
+                href={isSpanish ? "/auth/sign-up?lang=es" : "/auth/sign-up"}
+                className="text-muted hover:text-foreground"
+              >
+                {isSpanish ? "Crear cuenta" : "Create account"}
+              </Link>
               <Link href={localizeHref("/get-help")} className="text-muted hover:text-foreground">
                 {isSpanish ? "Obtener ayuda" : "Get Help"}
               </Link>

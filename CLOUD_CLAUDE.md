@@ -3772,3 +3772,7 @@ Written from the CaseWhy Appeals Claude Code session (`/home/peter/appeals`), no
 **Fix:** `src/components/AuthHeader.tsx` restructured to the cross-product two-row layout (logo row, then nav row below a `border-t` divider), with Sign in restyled as the amber pill (`bg-amber-500 ... text-amber-950`). `src/components/Logo.tsx` updated to "CaseWhy Immigration" with "Immigration" in teal `#136a65`, matching casewhy.com/appeals/benefits/disability. Signed-in and signed-out nav items, Resources menu, SiteSearch, and scroll-fade affordances preserved. `tsc --noEmit` clean.
 
 **Not changed:** marketing site (already consistent), and no redirect/routing changes. The remaining menu-item differences (marketing's How-it-works/Privacy/Create-account vs app's Get-Help/Resources) are intentional per-product nav, now sharing one header structure and styling.
+
+## Round 136c, DONE Dec 30 — full marketing menu added to app signed-out header
+
+Peter follow-up: app header must show the full menu (How it works | Privacy | Create account | Get Help | Sign in), not just Get Help | Resources | Sign in. Added How it works (→ casewhy.com/#how-it-works), Privacy (→ casewhy.com/privacy.html), and Create account (→ /auth/sign-up) to the signed-out branch of AuthHeader.tsx, ahead of the existing Get Help / Resources / Sign in. Signed-in branch unchanged (app nav). tsc clean.

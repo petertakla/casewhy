@@ -8,6 +8,7 @@
 // comment on dsoDirectory for why), so websiteUrl stays null from the seed
 // and is only ever populated via an approved dsoApplications submission.
 
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { dsoDirectory } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
@@ -29,16 +30,24 @@ export interface DsoEntry {
   sourceCitation: string;
 }
 
-export async function getDsoDirectory(): Promise<DsoEntry[]> {
-  const db = getDb();
-  return db.select().from(dsoDirectory).orderBy(asc(dsoDirectory.schoolName));
-}
+export const getDsoDirectory = unstable_cache(
+  async (): Promise<DsoEntry[]> => {
+    const db = getDb();
+    return db.select().from(dsoDirectory).orderBy(asc(dsoDirectory.schoolName));
+  },
+  ["dso-directory"],
+  { revalidate: 3600, tags: ["dso-directory"] },
+);
 
-export async function getDsoBySlug(slug: string): Promise<DsoEntry | null> {
-  const db = getDb();
-  const rows = await db.select().from(dsoDirectory).where(eq(dsoDirectory.slug, slug)).limit(1);
-  return rows[0] ?? null;
-}
+export const getDsoBySlug = unstable_cache(
+  async (slug: string): Promise<DsoEntry | null> => {
+    const db = getDb();
+    const rows = await db.select().from(dsoDirectory).where(eq(dsoDirectory.slug, slug)).limit(1);
+    return rows[0] ?? null;
+  },
+  ["dso-by-slug"],
+  { revalidate: 3600, tags: ["dso-directory"] },
+);
 
 // Same standard wording as every other entity type (round 39). Do not
 // paraphrase this sentence.

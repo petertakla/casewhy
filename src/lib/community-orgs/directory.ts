@@ -7,6 +7,7 @@
 // row via sourceCitation, same honesty standard as attorneys' 3-state
 // board-certification list.
 
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { communityOrgDirectory } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
@@ -24,20 +25,28 @@ export interface CommunityOrgEntry {
   sourceCitation: string;
 }
 
-export async function getCommunityOrgDirectory(): Promise<CommunityOrgEntry[]> {
-  const db = getDb();
-  return db.select().from(communityOrgDirectory).orderBy(asc(communityOrgDirectory.organizationName));
-}
+export const getCommunityOrgDirectory = unstable_cache(
+  async (): Promise<CommunityOrgEntry[]> => {
+    const db = getDb();
+    return db.select().from(communityOrgDirectory).orderBy(asc(communityOrgDirectory.organizationName));
+  },
+  ["community-org-directory"],
+  { revalidate: 3600, tags: ["community-org-directory"] },
+);
 
-export async function getCommunityOrgBySlug(slug: string): Promise<CommunityOrgEntry | null> {
-  const db = getDb();
-  const rows = await db
-    .select()
-    .from(communityOrgDirectory)
-    .where(eq(communityOrgDirectory.slug, slug))
-    .limit(1);
-  return rows[0] ?? null;
-}
+export const getCommunityOrgBySlug = unstable_cache(
+  async (slug: string): Promise<CommunityOrgEntry | null> => {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(communityOrgDirectory)
+      .where(eq(communityOrgDirectory.slug, slug))
+      .limit(1);
+    return rows[0] ?? null;
+  },
+  ["community-org-by-slug"],
+  { revalidate: 3600, tags: ["community-org-directory"] },
+);
 
 // Same standard wording as every other entity type (round 39). Do not
 // paraphrase this sentence.

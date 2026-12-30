@@ -4,6 +4,7 @@
 // (see scripts/seed-pro-bono-representation.ts) from EOIR's own quarterly
 // list.
 
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { proBonoRepresentationDirectory } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
@@ -26,23 +27,31 @@ export interface ProBonoRepresentationEntry {
   sourceCitation: string;
 }
 
-export async function getProBonoRepresentationDirectory(): Promise<ProBonoRepresentationEntry[]> {
-  const db = getDb();
-  return db
-    .select()
-    .from(proBonoRepresentationDirectory)
-    .orderBy(asc(proBonoRepresentationDirectory.organizationName));
-}
+export const getProBonoRepresentationDirectory = unstable_cache(
+  async (): Promise<ProBonoRepresentationEntry[]> => {
+    const db = getDb();
+    return db
+      .select()
+      .from(proBonoRepresentationDirectory)
+      .orderBy(asc(proBonoRepresentationDirectory.organizationName));
+  },
+  ["pro-bono-representation-directory"],
+  { revalidate: 3600, tags: ["pro-bono-representation-directory"] },
+);
 
-export async function getProBonoRepresentationBySlug(slug: string): Promise<ProBonoRepresentationEntry | null> {
-  const db = getDb();
-  const rows = await db
-    .select()
-    .from(proBonoRepresentationDirectory)
-    .where(eq(proBonoRepresentationDirectory.slug, slug))
-    .limit(1);
-  return rows[0] ?? null;
-}
+export const getProBonoRepresentationBySlug = unstable_cache(
+  async (slug: string): Promise<ProBonoRepresentationEntry | null> => {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(proBonoRepresentationDirectory)
+      .where(eq(proBonoRepresentationDirectory.slug, slug))
+      .limit(1);
+    return rows[0] ?? null;
+  },
+  ["pro-bono-representation-by-slug"],
+  { revalidate: 3600, tags: ["pro-bono-representation-directory"] },
+);
 
 // EOIR's own non-endorsement language, quoted verbatim per the task's
 // explicit instruction — not paraphrased, and a meaningfully weaker

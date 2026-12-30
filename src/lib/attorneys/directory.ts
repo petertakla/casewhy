@@ -15,6 +15,7 @@
 // reasoning: nobody pays to be listed, no per-referral fee, no endorsement
 // implied — round 39's disclaimer wording says so explicitly on the page.
 
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { attorneyDirectory } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
@@ -53,17 +54,30 @@ function toEntry(row: typeof attorneyDirectory.$inferSelect): AttorneyEntry {
   };
 }
 
-export async function getAttorneyDirectory(): Promise<AttorneyEntry[]> {
-  const db = getDb();
-  const rows = await db.select().from(attorneyDirectory).orderBy(asc(attorneyDirectory.name));
-  return rows.map(toEntry);
-}
+// Round 136 — directory data is machine-seeded and quasi-static, but these
+// used to hit Postgres on every single page view (no caching), which
+// exhausted the Neon Free plan's CU-hours and suspended compute (SQLSTATE
+// 53000). Wrap in unstable_cache so the DB is only touched once per
+// revalidate window per query shape, regardless of traffic.
+export const getAttorneyDirectory = unstable_cache(
+  async (): Promise<AttorneyEntry[]> => {
+    const db = getDb();
+    const rows = await db.select().from(attorneyDirectory).orderBy(asc(attorneyDirectory.name));
+    return rows.map(toEntry);
+  },
+  ["attorney-directory"],
+  { revalidate: 3600, tags: ["attorney-directory"] },
+);
 
-export async function getAttorneyBySlug(slug: string): Promise<AttorneyEntry | null> {
-  const db = getDb();
-  const rows = await db.select().from(attorneyDirectory).where(eq(attorneyDirectory.slug, slug)).limit(1);
-  return rows[0] ? toEntry(rows[0]) : null;
-}
+export const getAttorneyBySlug = unstable_cache(
+  async (slug: string): Promise<AttorneyEntry | null> => {
+    const db = getDb();
+    const rows = await db.select().from(attorneyDirectory).where(eq(attorneyDirectory.slug, slug)).limit(1);
+    return rows[0] ? toEntry(rows[0]) : null;
+  },
+  ["attorney-by-slug"],
+  { revalidate: 3600, tags: ["attorney-directory"] },
+);
 
 // Round 39 — exact wording, per Peter's direct instruction: a real
 // mitigation against the open Florida Bar Rule 4-7.22 "qualifying provider"

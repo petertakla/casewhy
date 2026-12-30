@@ -19,6 +19,7 @@
 // alphabetical-by-org form, and a quick fetch-and-summarize pass produced
 // stale/truncated results when tried).
 
+import { unstable_cache } from "next/cache";
 import { getDb } from "@/lib/db/client";
 import { accreditedRepresentativeDirectory } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
@@ -42,25 +43,31 @@ export interface AccreditedRepresentativeEntry {
   sourceCitation: string;
 }
 
-export async function getAccreditedRepresentativeDirectory(): Promise<AccreditedRepresentativeEntry[]> {
-  const db = getDb();
-  return db
-    .select()
-    .from(accreditedRepresentativeDirectory)
-    .orderBy(asc(accreditedRepresentativeDirectory.organizationName), asc(accreditedRepresentativeDirectory.representativeName));
-}
+export const getAccreditedRepresentativeDirectory = unstable_cache(
+  async (): Promise<AccreditedRepresentativeEntry[]> => {
+    const db = getDb();
+    return db
+      .select()
+      .from(accreditedRepresentativeDirectory)
+      .orderBy(asc(accreditedRepresentativeDirectory.organizationName), asc(accreditedRepresentativeDirectory.representativeName));
+  },
+  ["accredited-representative-directory"],
+  { revalidate: 3600, tags: ["accredited-representative-directory"] },
+);
 
-export async function getAccreditedRepresentativeBySlug(
-  slug: string
-): Promise<AccreditedRepresentativeEntry | null> {
-  const db = getDb();
-  const rows = await db
-    .select()
-    .from(accreditedRepresentativeDirectory)
-    .where(eq(accreditedRepresentativeDirectory.slug, slug))
-    .limit(1);
-  return rows[0] ?? null;
-}
+export const getAccreditedRepresentativeBySlug = unstable_cache(
+  async (slug: string): Promise<AccreditedRepresentativeEntry | null> => {
+    const db = getDb();
+    const rows = await db
+      .select()
+      .from(accreditedRepresentativeDirectory)
+      .where(eq(accreditedRepresentativeDirectory.slug, slug))
+      .limit(1);
+    return rows[0] ?? null;
+  },
+  ["accredited-representative-by-slug"],
+  { revalidate: 3600, tags: ["accredited-representative-directory"] },
+);
 
 // Round 39 — adapted wording per Peter's direct instruction, same standard
 // applied across all six entity types. Do not paraphrase this sentence.

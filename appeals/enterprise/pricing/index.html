@@ -114,6 +114,9 @@
      touched. Same shape as ul.checklist below. 15 Oct 2026. */
   ul.cards{list-style:none;padding-left:0;}
   .cards.lines{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  /* HOME PRODUCT GRID (G-H1, Dec 2026): 2x2 at desktop, single column on mobile. */
+  .cards.products{grid-template-columns:repeat(2,1fr);}
+  @media (max-width: 743px){ .cards.products{grid-template-columns:1fr;} }
   /* TAP-TO-OPEN STEPS, used by the families page. The disclosure triangle IS
      the marker, so the list bullet beside it was a second one — a circle and a
      triangle on every row, which reads as a mistake rather than a control.
@@ -917,6 +920,7 @@
       <a href="mailto:terms@casewhy.com">terms@casewhy.com</a>
     </div>
     <p class="coming">Coming: creators, libraries, Español.</p>
+    <p class="disclaimer" style="font-size:0.78rem;margin-top:12px;">CaseWhy uses Google Analytics for aggregate usage measurement. We do not sell personal information. <a href="#" id="cw-optout-btn" onclick="cwOptOut();return false;">Do not sell or share my personal information</a> <span id="cw-optout-status" aria-live="polite"></span></p>
   </div>
 </footer>
 
@@ -937,6 +941,25 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
+  // CCPA opt-out posture: default granted (US audience, opt-out model).
+  // Consent denial leaves links functional and tracking disabled where required.
+  gtag('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'granted',
+    ad_user_data: 'granted',
+    ad_personalization: 'granted'
+  });
+  // Apply prior opt-out if present.
+  try {
+    if (localStorage.getItem('cw_opt_out') === '1') {
+      gtag('consent', 'update', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+    }
+  } catch (e) { /* noop */ }
   gtag('config', 'G-H75Q740NR1', { anonymize_ip: true });
 
   var TRACK_ALLOWLIST = ['page_key','audience','source','medium','campaign','content','product','cta_id','placement','destination_host','org_type','channel'];
@@ -954,6 +977,22 @@
       }
       if (typeof gtag === 'function') gtag('event', name, clean);
     } catch (e) { /* measurement never breaks the page */ }
+  };
+
+  window.cwOptOut = function () {
+    try {
+      localStorage.setItem('cw_opt_out', '1');
+      gtag('consent', 'update', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
+      var el = document.getElementById('cw-optout-status');
+      if (el) el.textContent = 'You have opted out of analytics. Links remain fully functional.';
+      var btn = document.getElementById('cw-optout-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Opted out'; }
+    } catch (e) { /* noop */ }
   };
 
   (function () {

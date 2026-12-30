@@ -717,6 +717,49 @@
     });
   });
 </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H75Q740NR1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-H75Q740NR1', { anonymize_ip: true });
+
+  var TRACK_ALLOWLIST = ['page_key','audience','source','medium','campaign','content','product','cta_id','placement','destination_host','org_type','channel'];
+  window.trackEvent = function (name, params) {
+    try {
+      var clean = {};
+      if (params) {
+        for (var k in params) {
+          if (Object.prototype.hasOwnProperty.call(params, k) && TRACK_ALLOWLIST.indexOf(k) !== -1) {
+            var v = params[k];
+            if (typeof v === 'string') clean[k] = v.slice(0, 120);
+            else if (typeof v === 'number' || typeof v === 'boolean') clean[k] = v;
+          }
+        }
+      }
+      if (typeof gtag === 'function') gtag('event', name, clean);
+    } catch (e) { /* measurement never breaks the page */ }
+  };
+
+  (function () {
+    try { window.trackEvent('hub_page_view', { page_key: location.pathname || '/', audience: 'public' }); }
+    catch (e) { /* noop */ }
+  })();
+
+  document.addEventListener('click', function (ev) {
+    try {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta-id]') : null;
+      if (!el) return;
+      var evt = el.getAttribute('data-event-type') || 'hub_product_click';
+      var params = { cta_id: el.getAttribute('data-cta-id') };
+      var p = el.getAttribute('data-product'); if (p) params.product = p;
+      var pl = el.getAttribute('data-placement'); if (pl) params.placement = pl;
+      var dh = el.getAttribute('data-destination-host'); if (dh) params.destination_host = dh;
+      var aud = el.getAttribute('data-audience'); if (aud) params.audience = aud;
+      window.trackEvent(evt, params);
+    } catch (e) { /* noop */ }
+  }, true);
+</script>
 <script>
   (function () {
     var incoming = new URLSearchParams(location.search);

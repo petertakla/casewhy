@@ -745,6 +745,50 @@ const FORWARD_UTM_SCRIPT = `<script>
   })();
 </script>`;
 
+const GA4_SCRIPT = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-H75Q740NR1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-H75Q740NR1', { anonymize_ip: true });
+
+  var TRACK_ALLOWLIST = ['page_key','audience','source','medium','campaign','content','product','cta_id','placement','destination_host','org_type','channel'];
+  window.trackEvent = function (name, params) {
+    try {
+      var clean = {};
+      if (params) {
+        for (var k in params) {
+          if (Object.prototype.hasOwnProperty.call(params, k) && TRACK_ALLOWLIST.indexOf(k) !== -1) {
+            var v = params[k];
+            if (typeof v === 'string') clean[k] = v.slice(0, 120);
+            else if (typeof v === 'number' || typeof v === 'boolean') clean[k] = v;
+          }
+        }
+      }
+      if (typeof gtag === 'function') gtag('event', name, clean);
+    } catch (e) { /* measurement never breaks the page */ }
+  };
+
+  (function () {
+    try { window.trackEvent('hub_page_view', { page_key: location.pathname || '/', audience: 'public' }); }
+    catch (e) { /* noop */ }
+  })();
+
+  document.addEventListener('click', function (ev) {
+    try {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta-id]') : null;
+      if (!el) return;
+      var evt = el.getAttribute('data-event-type') || 'hub_product_click';
+      var params = { cta_id: el.getAttribute('data-cta-id') };
+      var p = el.getAttribute('data-product'); if (p) params.product = p;
+      var pl = el.getAttribute('data-placement'); if (pl) params.placement = pl;
+      var dh = el.getAttribute('data-destination-host'); if (dh) params.destination_host = dh;
+      var aud = el.getAttribute('data-audience'); if (aud) params.audience = aud;
+      window.trackEvent(evt, params);
+    } catch (e) { /* noop */ }
+  }, true);
+</script>`;
+
 // ---- the facility privacy section, one source for three pages ---------
 //
 // Five sentences, approved by Peter on Oct 4 2026 (SYNC_0112). Four are word
@@ -1677,6 +1721,7 @@ ${body}
 
 ${footer()}
 ${needsCopyScript ? "\n" + COPY_SCRIPT : ""}
+${GA4_SCRIPT}
 ${FORWARD_UTM_SCRIPT}
 ${REPORT_CLICK_SCRIPT}
 </body>
@@ -1685,43 +1730,57 @@ ${REPORT_CLICK_SCRIPT}
 }
 
 function homePage() {
-  const lineCards = lines
-    .map(
-      (l) => `    <a class="card" href="${ORIGIN}${l.path}">
-      <h2>${l.rootCardTitle}</h2>
-      <p class="tagline">${l.rootCardTagline}</p>
-      <p>${l.rootCardDesc}</p>
-      <p class="arrow">Learn more →</p>
-    </a>`
-    )
-    .join("\n");
-  const sharedCards = companyPages
-    .map(
-      (p) => `    <a class="card" href="${ORIGIN}${p.path}">
-      <h2>${p.navLabel}</h2>
-      <p>${p.description}</p>
-      <p class="arrow">Learn more →</p>
-    </a>`
-    )
-    .join("\n");
-  const body = `  <p class="eyebrow">CaseWhy Hub</p>
-  <h1>Partner with CaseWhy</h1>
-  <p class="sub">CaseWhy LLC is a Florida company building free-first tools that explain government and insurance letters. <strong>CaseWhy</strong> is the free USCIS case-status tracker; <strong>CaseWhy Appeals</strong> explains, writes, and tracks every Medicare appeal. Pick your line below.</p>
-  <p class="free-line">This directory is free to be listed in — no fees, no ads, ever. CaseWhy is free to use; CaseWhy Appeals is free for SHIP and SHINE counselors, ombudsman programs, legal aid and nonprofit staff, and otherwise starts with 3 free cases.</p>
+  const body = `  <p class="eyebrow">CaseWhy</p>
+  <h1>Navigate complex decisions with clarity</h1>
+  <p class="sub">CaseWhy helps individuals, families and organizations understand and prepare for important immigration, Medicare appeals, disability and Social Security benefits processes.</p>
 
-  <div class="cards lines">
-${lineCards}
+  <p class="free-line"><a class="cta" href="${ORIGIN}/products">Explore our solutions</a> <a class="cta" href="${ORIGIN}/organizations">For organizations</a></p>
+
+  <div class="cards">
+    <a class="card" href="${ORIGIN}/immigration" data-cta-id="home-immigration" data-event-type="hub_product_click" data-product="immigration" data-placement="home-card" data-destination-host="casewhyhub.com">
+      <h2>CaseWhy Immigration</h2>
+      <p>Understand immigration case information, track progress and explore guidance.</p>
+      <p class="arrow">Learn more →</p>
+    </a>
+    <a class="card" href="${ORIGIN}/appeals" data-cta-id="home-appeals" data-event-type="hub_product_click" data-product="appeals" data-placement="home-card" data-destination-host="casewhyhub.com">
+      <h2>CaseWhy Appeals</h2>
+      <p>Understand Medicare denials, check deadlines and prepare appeal next steps.</p>
+      <p class="arrow">Learn more →</p>
+    </a>
+    <a class="card" href="${ORIGIN}/disability" data-cta-id="home-disability" data-event-type="hub_product_click" data-product="disability" data-placement="home-card" data-destination-host="casewhyhub.com">
+      <h2>CaseWhy Disability</h2>
+      <p>Prepare for SSDI and SSI disability applications and appeals.</p>
+      <p class="arrow">Learn more →</p>
+    </a>
+    <a class="card" href="${ORIGIN}/benefits" data-cta-id="home-benefits" data-event-type="hub_product_click" data-product="benefits" data-placement="home-card" data-destination-host="casewhyhub.com">
+      <h2>CaseWhy Benefits</h2>
+      <p>Explore Social Security benefits and plan the next steps for your household.</p>
+      <p class="arrow">Learn more →</p>
+    </a>
   </div>
 
-  <h2>Shared, across every line</h2>
+  <h2>Find your path</h2>
   <div class="cards">
-${sharedCards}
-  </div>`;
+    <a class="card" href="${ORIGIN}/individuals" data-cta-id="home-individuals" data-event-type="hub_audience_select" data-audience="individual" data-placement="home-audience">
+      <h2>Individuals and families</h2>
+      <p>Find the tools that match your situation.</p>
+      <p class="arrow">Learn more →</p>
+    </a>
+    <a class="card" href="${ORIGIN}/organizations" data-cta-id="home-organizations" data-event-type="hub_audience_select" data-audience="organization" data-placement="home-audience">
+      <h2>Organizations</h2>
+      <p>Explore facility solutions and professional or community partnership opportunities.</p>
+      <p class="arrow">Learn more →</p>
+    </a>
+  </div>
+
+  <p class="free-line">Guided preparation. Clear next steps. Transparent service limitations.</p>
+  <p class="sub"><a href="${ORIGIN}/uscis">Immigration professionals, employers, schools and organizations &rarr;</a></p>
+  <p class="disclaimer">CaseWhy is an independent service, not a government agency. Tools provide information and preparation support; official agencies make decisions.</p>`;
   return pageHtml({
     path: "/",
-    titleTag: "CaseWhy Hub — Partner with CaseWhy",
+    titleTag: "CaseWhy | Immigration, Appeals, Disability & Benefits",
     description:
-      "Partner with CaseWhy: the free USCIS case-status tracker, and CaseWhy Appeals, the Medicare appeals engine. Free listings and professional seats, line by line.",
+      "CaseWhy helps individuals, families and organizations understand and prepare for immigration, Medicare appeals, disability and Social Security benefits.",
     body,
     currentLineId: null,
     currentSharedId: null,

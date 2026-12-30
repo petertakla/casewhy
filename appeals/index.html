@@ -526,6 +526,26 @@
   <p class="sub">CaseWhy Appeals is the Medicare appeals engine that works alongside what you already use — your practice software, your CRM, your own spreadsheet. It doesn't replace your system of record; it does the appeal. Every appeal type it covers is listed below.</p>
   <div class="disclaimer">CaseWhy Appeals is not affiliated with or endorsed by Medicare, CMS, or any health plan, and is not a law firm.</div>
 
+  <h2>Is this for me?</h2>
+  <div class="panels two">
+    <div class="panel">
+      <h3>May be a fit if</h3>
+      <ul>
+        <li>You received a Medicare denial or a notice that coverage or care is ending.</li>
+        <li>A family member or resident needs help understanding the notice and deadline.</li>
+        <li>Your facility handles repeat Medicare appeals and wants consistent preparation.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Not for</h3>
+      <ul>
+        <li>Legal advice or filing appeals on your behalf.</li>
+        <li>Guaranteed deadlines or outcomes.</li>
+        <li>A paid Stage 2 tier (none exists).</li>
+      </ul>
+    </div>
+  </div>
+
   <h2>What a family sees</h2>
   <ul class="checklist">
     <li><strong>Explain it.</strong> What the notice actually says, in plain language, with the rule behind it cited.</li>
@@ -586,7 +606,7 @@
       <div><b>Your structure</b>Regions, groups and roles mirror how you are actually organised.</div>
     </div>
     <div class="act">
-      <a class="cta" href="https://casewhyhub.com/appeals/enterprise">See the enterprise view &rarr;</a>
+      <a class="cta" href="https://casewhyhub.com/appeals/enterprise" data-cta-id="appeals-enterprise-band" data-event-type="hub_facility_click" data-placement="appeals-ent-band" data-destination-host="casewhyhub.com">See the enterprise view &rarr;</a>
       <span class="more">or go straight to <a href="https://casewhyhub.com/appeals/enterprise/pricing">pricing</a>
         &middot; <a href="https://casewhyhub.com/appeals/enterprise/pilot">the 30-day pilot</a>
         &middot; <a href="https://casewhyhub.com/appeals/enterprise/open-an-account">open an account</a></span>
@@ -701,6 +721,22 @@
   <h2>Why this exists</h2>
   <p class="path-hint">CaseWhy was built to make sense of confusing government and insurance letters, starting with USCIS case letters. Medicare turned out to be the same problem: only 1 in 9 Medicare Advantage denials is ever appealed, and more than 8 in 10 appeals win &mdash; the appeal paradox this exists to close.</p>
 
+  <h2>You may also wish to explore</h2>
+  <div class="cards">
+    <a class="card" href="https://casewhyhub.com/benefits">
+      <h2>CaseWhy Benefits</h2>
+      <p>Non-medical benefit discovery for your household.</p>
+      <p class="arrow">Explore CaseWhy Benefits &rarr;</p>
+    </a>
+    <a class="card" href="https://casewhyhub.com/disability">
+      <h2>CaseWhy Disability</h2>
+      <p>Disability application preparation.</p>
+      <p class="arrow">Explore CaseWhy Disability &rarr;</p>
+    </a>
+  </div>
+
+  <div class="disclaimer">Medicare.gov and the authority listed on your notice are the official sources. CaseWhy tools provide information and preparation support; they do not file appeals or guarantee outcomes. "Prepare" is not "file," and an informational deadline tool is not a guarantee.</div>
+
 </main>
 
 <footer>
@@ -735,6 +771,49 @@
       });
     });
   });
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H75Q740NR1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-H75Q740NR1', { anonymize_ip: true });
+
+  var TRACK_ALLOWLIST = ['page_key','audience','source','medium','campaign','content','product','cta_id','placement','destination_host','org_type','channel'];
+  window.trackEvent = function (name, params) {
+    try {
+      var clean = {};
+      if (params) {
+        for (var k in params) {
+          if (Object.prototype.hasOwnProperty.call(params, k) && TRACK_ALLOWLIST.indexOf(k) !== -1) {
+            var v = params[k];
+            if (typeof v === 'string') clean[k] = v.slice(0, 120);
+            else if (typeof v === 'number' || typeof v === 'boolean') clean[k] = v;
+          }
+        }
+      }
+      if (typeof gtag === 'function') gtag('event', name, clean);
+    } catch (e) { /* measurement never breaks the page */ }
+  };
+
+  (function () {
+    try { window.trackEvent('hub_page_view', { page_key: location.pathname || '/', audience: 'public' }); }
+    catch (e) { /* noop */ }
+  })();
+
+  document.addEventListener('click', function (ev) {
+    try {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-cta-id]') : null;
+      if (!el) return;
+      var evt = el.getAttribute('data-event-type') || 'hub_product_click';
+      var params = { cta_id: el.getAttribute('data-cta-id') };
+      var p = el.getAttribute('data-product'); if (p) params.product = p;
+      var pl = el.getAttribute('data-placement'); if (pl) params.placement = pl;
+      var dh = el.getAttribute('data-destination-host'); if (dh) params.destination_host = dh;
+      var aud = el.getAttribute('data-audience'); if (aud) params.audience = aud;
+      window.trackEvent(evt, params);
+    } catch (e) { /* noop */ }
+  }, true);
 </script>
 <script>
   (function () {

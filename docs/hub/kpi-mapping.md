@@ -84,7 +84,7 @@ Allowlisted fields (enforced by `TRACK_ALLOWLIST` in generated HTML): `page_key,
 
 ## Gaps / owner actions before KPIs are reportable
 
-1. Deploy `mkt-hub-01` to production (currently not deployed; AC13/AC15) so events fire on the live site.
+1. ~~Deploy `mkt-hub-01` to production~~ — **done 2026-12-30**: deployed and live at casewhyhub.com (AC13/AC15 both pass); events are firing on the live site.
 2. Wire `hub_professional_interest` to an approved inquiry form and populate `org_type`/`channel`.
 3. Populate UTM params into `trackEvent` payloads (currently allowlisted but not emitted by click handler) so CTR/CAC can be sliced by campaign.
 4. Obtain app reporting access + billing export for KPIs 2, 3, 5.

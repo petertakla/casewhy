@@ -3780,3 +3780,7 @@ Peter follow-up: app header must show the full menu (How it works | Privacy | Cr
 ## Round 136d, DONE Dec 30 — CaseWhy Plus pill nav item added to signed-out header
 
 Added "CaseWhy Plus" pill nav item immediately after "How it works" in the signed-out branch of AuthHeader.tsx, using the existing PlusBadge component (green pill, matching the /plus nav convention). Links to the exact UTM-tracked URL https://app.casewhy.com/plus?utm_source=hub&utm_medium=referral&utm_campaign=immigration&utm_content=plus (linked as-is, no query manipulation). tsc clean.
+
+## Round 136e, DONE Dec 30 — How it works amber pill; Create account removed
+
+Peter follow-up: (1) "How it works" now uses the same amber pill className as "Sign in" (matching casewhy.com's .nav-amber-cta), both solid amber. (2) Removed the "Create account" nav item entirely. Signed-out order now: How it works (amber) | CaseWhy Plus (pill) | Privacy | Get Help | Resources | Sign in (amber). tsc clean.

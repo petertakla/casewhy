@@ -28,6 +28,6 @@ That's what I've been building. CaseWhy takes your USCIS status and explains, in
 
 I'm building it in public, mid-story myself. If you're going through something similar, I'd like to hear about it — hello@casewhy.com.
 
-— Peter, founder, CaseWhy
+— Peter Takla, founder, CaseWhy
 
 *This is my own family's experience, told with our permission and without case identifiers. It is not a description of how any other case will go, and nothing here is legal advice.*

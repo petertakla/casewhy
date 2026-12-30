@@ -126,6 +126,9 @@ const CSS = `
      touched. Same shape as ul.checklist below. 15 Oct 2026. */
   ul.cards{list-style:none;padding-left:0;}
   .cards.lines{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  /* HOME PRODUCT GRID (G-H1, Dec 2026): 2x2 at desktop, single column on mobile. */
+  .cards.products{grid-template-columns:repeat(2,1fr);}
+  @media (max-width: 743px){ .cards.products{grid-template-columns:1fr;} }
   /* TAP-TO-OPEN STEPS, used by the families page. The disclosure triangle IS
      the marker, so the list bullet beside it was a second one — a circle and a
      triangle on every row, which reads as a mistake rather than a control.
@@ -1772,7 +1775,7 @@ function homePage() {
 
   <p class="free-line"><a class="cta" href="${ORIGIN}/products">Explore our solutions</a> <a class="cta" href="${ORIGIN}/organizations">For organizations</a></p>
 
-  <div class="cards">
+  <div class="cards products">
     <a class="card" href="${ORIGIN}/immigration" data-cta-id="home-immigration" data-event-type="hub_product_click" data-product="immigration" data-placement="home-card" data-destination-host="casewhyhub.com">
       <h2>CaseWhy Immigration</h2>
       <p>Understand immigration case information, track progress and explore guidance.</p>

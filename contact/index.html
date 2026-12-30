@@ -114,6 +114,9 @@
      touched. Same shape as ul.checklist below. 15 Oct 2026. */
   ul.cards{list-style:none;padding-left:0;}
   .cards.lines{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));}
+  /* HOME PRODUCT GRID (G-H1, Dec 2026): 2x2 at desktop, single column on mobile. */
+  .cards.products{grid-template-columns:repeat(2,1fr);}
+  @media (max-width: 743px){ .cards.products{grid-template-columns:1fr;} }
   /* TAP-TO-OPEN STEPS, used by the families page. The disclosure triangle IS
      the marker, so the list bullet beside it was a second one — a circle and a
      triangle on every row, which reads as a mistake rather than a control.

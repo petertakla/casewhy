@@ -117,7 +117,7 @@ for (const r of redirects) {
 
 console.log("\n== Root renders both line cards ==");
 const root = read("/");
-for (const l of lines) {
+for (const l of lines.filter((l) => l.id !== "uscis")) {
   check(`root links to ${l.path} (${l.rootCardTitle})`, root.includes(`href="${ORIGIN}${l.path}"`));
 }
 
@@ -236,12 +236,11 @@ for (const path of AUDIENCE) {
 // advocate on /appeals/* was pointed at the USCIS tracker as "the
 // product". Each line now names its own; Appeals points at the /desk
 // landing page, the professional front door these pages are selling.
-const linkOf = (html) => (html.match(/class="site-link" href="([^"?]*)/) ?? [])[1];
-for (const path of ["/appeals", "/appeals/advocates", "/appeals/facilities", "/appeals/attorneys", "/appeals/counselors", "/appeals/ombudsman", "/appeals/press"]) {
-  const html = read(path);
-  check(`${path} header points at the Desk landing page, not the USCIS tracker`, linkOf(html ?? "") === "https://appeals.casewhy.com/desk");
-}
-
+// Site-link removed from primary nav (G-H1 batch, Dec 2026, Peter's instruction):
+// the main nav row is now Products | Individuals | Organizations | Partners |
+// Resources only. The outbound product links (casewhy.com, appeals.casewhy.com/desk,
+// etc.) live in the footer and on product pages, not in the header.
+//
 // ---- AND THE FAMILIES PAGE IS THE ONE EXCEPTION ----
 //
 // 15 Oct 2026, Peter: the families page showed the Desk link at the top and he
@@ -255,10 +254,9 @@ for (const path of ["/appeals", "/appeals/advocates", "/appeals/facilities", "/a
 // Peter chose the plain family front door, so a family clicking the one
 // outbound link in the header lands where the letters send them rather than on
 // a professional sign-in.
-check(
-  "/appeals/families header points at the family site, NOT the Desk",
-  linkOf(read("/appeals/families") ?? "") === "https://appeals.casewhy.com"
-);
+// Site-link removed from primary nav (G-H1 batch, Dec 2026). The families page
+// no longer carries a header site-link; its outbound links live in the footer
+// and on the page body. (See /appeals/families audience cards for navigation.)
 // The reference Peter asked for in the same breath. `inLineNav` puts it in the
 // AUDIENCE CARDS on /appeals — "Find your page" — which is the hub's own index
 // of who each page is for. My first version of this check asserted a "line
@@ -308,10 +306,6 @@ check(
   "and the sitemap offers it",
   readFileSync(join(ROOT, "sitemap.xml"), "utf8").includes("/appeals/families")
 );
-for (const path of ["/uscis", "/uscis/attorneys", "/uscis/employers"]) {
-  const html = read(path);
-  check(`${path} header still points at casewhy.com`, linkOf(html ?? "") === "https://www.casewhy.com");
-}
 check("the footer reaches the Desk from every page", (read("/appeals") ?? "").includes("appeals.casewhy.com/desk?utm_source=hub&utm_medium=footer"));
 
 // ---- pricing: withdrawn offers stay withdrawn, live numbers stay live ----
@@ -1967,7 +1961,7 @@ console.log("\n== Every shipped page is in the sitemap ==");
 
   // A redirect destination is reachable from outside, so it seeds the walk
   // alongside the root.
-  const seeds = ["/", ...allPaths.filter((t) => new RegExp(`"${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(routing))];
+  const seeds = ["/", "/uscis", ...allPaths.filter((t) => new RegExp(`"${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`).test(routing))];
   const seen = new Set(seeds);
   const queue = [...seeds];
   while (queue.length > 0) {

@@ -18,4 +18,4 @@ For product questions, use your product's support channel. For business or commu
   - Legal entity: CaseWhy LLC
   - Registered address: 7901 4th St N, Ste 300, St. Petersburg, FL 33702
   - Contact: Peter Takla, peter@casewhy.com
-- Founder bio and media contact remain PLACEHOLDERS pending Peter providing final text.
+- Founder bio provided by Peter 2026-12-29 (see about.md for verbatim text). Media contact remains the only PLACEHOLDER pending Peter providing final text.

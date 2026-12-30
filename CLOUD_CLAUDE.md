@@ -3762,3 +3762,13 @@ Written from the CaseWhy Appeals Claude Code session (`/home/peter/appeals`), no
 **Neon dashboard check:** could not open the Neon console — no valid NEON_API_KEY / browser session in this environment (the stored OAuth refresh token is expired and no API key is available). Dashboard verification of the exact quota type (CU-hours vs 5 GB network transfer) is left for Peter; both present identically (53000 + suspended compute), and the fix is the same either way. Local reproduction confirms the suspension.
 
 **Not changed:** no Neon/Vercel plan upgraded; no credentials written to repo.
+
+## Round 136b, DONE Dec 30 — app header unified with cross-product two-row amber style
+
+**Symptom:** app.casewhy.com/ (redirects to casewhy.com) showed the marketing two-row amber header, while app.casewhy.com/get-help and the six directory pages showed the older single-row app header (logo "CaseWhy" with green checkmark, plain links, plain Sign in).
+
+**Root cause:** two separate deployments under one domain — casewhy.com is the static marketing site on the `main` branch (already restyled to the cross-product two-row amber header in the Dec 29 "Cross-product brand consistency" commit), while app.casewhy.com is the Next.js app on `nextjs-app` whose `AuthHeader.tsx` still used the pre-consistency single-row layout and green "CaseWhy" logo. Two header implementations had drifted.
+
+**Fix:** `src/components/AuthHeader.tsx` restructured to the cross-product two-row layout (logo row, then nav row below a `border-t` divider), with Sign in restyled as the amber pill (`bg-amber-500 ... text-amber-950`). `src/components/Logo.tsx` updated to "CaseWhy Immigration" with "Immigration" in teal `#136a65`, matching casewhy.com/appeals/benefits/disability. Signed-in and signed-out nav items, Resources menu, SiteSearch, and scroll-fade affordances preserved. `tsc --noEmit` clean.
+
+**Not changed:** marketing site (already consistent), and no redirect/routing changes. The remaining menu-item differences (marketing's How-it-works/Privacy/Create-account vs app's Get-Help/Resources) are intentional per-product nav, now sharing one header structure and styling.

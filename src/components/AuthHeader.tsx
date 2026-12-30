@@ -150,86 +150,76 @@ function AuthHeaderInner() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-surface/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-6 py-4 text-sm">
-        <div className="flex items-center gap-1">
-          <Link href={isSpanish ? "/?lang=es" : "/"}>
-            <Logo />
-          </Link>
-          <SiteSearch />
-        </div>
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-2.5 px-6 py-3 sm:py-4">
+        <Link href={isSpanish ? "/?lang=es" : "/"}>
+          <Logo />
+        </Link>
+        <SiteSearch />
+      </div>
+      <div className="border-t border-border">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-2 text-sm">
+          {isSignedIn && (
+            <div className="relative w-full sm:w-auto">
+              <nav
+                ref={navScrollRef}
+                className="flex items-center gap-x-5 gap-y-1 overflow-x-auto text-sm"
+              >
+                {NAV_LINKS.slice(0, 4).map((link) => renderNavLink(link, pathname, isSpanish, localizeHref))}
+                <ResourcesMenu isSpanish={isSpanish} pathname={pathname} />
+                {(isAdmin ? [...NAV_LINKS.slice(4), ADMIN_LINK] : NAV_LINKS.slice(4)).map((link) =>
+                  renderNavLink(link, pathname, isSpanish, localizeHref)
+                )}
+              </nav>
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface/80 to-transparent backdrop-blur-md transition-opacity motion-reduce:transition-none ${
+                  canScrollLeft ? "opacity-100" : "opacity-0"
+                }`}
+              />
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface/80 to-transparent backdrop-blur-md transition-opacity motion-reduce:transition-none ${
+                  canScrollRight ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            </div>
+          )}
 
-        {isSignedIn && (
-          <div className="relative order-3 w-full sm:order-none sm:w-auto">
-            <nav
-              ref={navScrollRef}
-              className="flex items-center gap-x-5 gap-y-1 overflow-x-auto text-sm"
-            >
-              {NAV_LINKS.slice(0, 4).map((link) => renderNavLink(link, pathname, isSpanish, localizeHref))}
+          {isPending ? null : session?.user ? (
+            <div className="flex items-center gap-4">
+              <span className="hidden sm:inline text-muted">{session.user.email}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  authClient.signOut().then(() => {
+                    router.push("/");
+                    router.refresh();
+                  })
+                }
+                className="font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+              >
+                {isSpanish ? "Cerrar sesión" : "Sign out"}
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4">
+              <Link href={localizeHref("/get-help")} className="text-muted hover:text-foreground">
+                {isSpanish ? "Obtener ayuda" : "Get Help"}
+              </Link>
               <ResourcesMenu isSpanish={isSpanish} pathname={pathname} />
-              {(isAdmin ? [...NAV_LINKS.slice(4), ADMIN_LINK] : NAV_LINKS.slice(4)).map((link) =>
-                renderNavLink(link, pathname, isSpanish, localizeHref)
-              )}
-            </nav>
-            {/* Fade masks — pointer-events-none so they never block clicks
-                on the nav links underneath. Static gradients, not animated,
-                so prefers-reduced-motion only needs to disable the opacity
-                transition, not the affordance itself. */}
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-surface/80 to-transparent backdrop-blur-md transition-opacity motion-reduce:transition-none ${
-                canScrollLeft ? "opacity-100" : "opacity-0"
-              }`}
-            />
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-surface/80 to-transparent backdrop-blur-md transition-opacity motion-reduce:transition-none ${
-                canScrollRight ? "opacity-100" : "opacity-0"
-              }`}
-            />
-          </div>
-        )}
-
-        {isPending ? null : session?.user ? (
-          <div className="flex items-center gap-4">
-            <span className="hidden sm:inline text-muted">{session.user.email}</span>
-            <button
-              type="button"
-              onClick={() =>
-                authClient.signOut().then(() => {
-                  // Explicit redirect, not just router.refresh() — refresh()
-                  // alone re-fetches the *current* route's server data, which
-                  // leaves the user sitting on a protected page (e.g.
-                  // /dashboard) that may not gracefully handle a suddenly-
-                  // missing session. Redirecting to "/" first guarantees a
-                  // sane landing spot regardless of what page sign-out was
-                  // clicked from; refresh() after ensures a fresh fetch even
-                  // if already on "/".
-                  router.push("/");
-                  router.refresh();
-                })
-              }
-              className="font-semibold text-brand-600 dark:text-brand-400 hover:underline"
-            >
-              {isSpanish ? "Cerrar sesión" : "Sign out"}
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-4">
-            <Link href={localizeHref("/get-help")} className="text-muted hover:text-foreground">
-              {isSpanish ? "Obtener ayuda" : "Get Help"}
-            </Link>
-            <ResourcesMenu isSpanish={isSpanish} pathname={pathname} />
-            <Link
-              href={isSpanish ? "/auth/sign-in?lang=es" : "/auth/sign-in"}
-              className="font-semibold text-brand-600 dark:text-brand-400 hover:underline"
-            >
-              {isSpanish ? "Iniciar sesión" : "Sign in"}
-            </Link>
-          </div>
-        )}
+              <Link
+                href={isSpanish ? "/auth/sign-in?lang=es" : "/auth/sign-in"}
+                className="whitespace-nowrap rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-amber-950 transition-colors hover:bg-amber-400"
+              >
+                {isSpanish ? "Iniciar sesión" : "Sign in"}
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
+
 }
 
 // useSearchParams() requires a Suspense boundary for any page that's part of

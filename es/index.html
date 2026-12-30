@@ -15,6 +15,7 @@
 <meta property="og:url" content="https://www.casewhy.com/es/">
 <meta property="og:site_name" content="CaseWhy">
 <meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://www.casewhy.com/og-default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -81,17 +82,26 @@
   a{color:var(--brand-600);}
   code, .mono{font-family:'JetBrains Mono',monospace;}
   .wrap{max-width:1040px;margin:0 auto;padding:0 24px;}
-  header{position:sticky;top:0;z-index:10;padding:18px 0;border-bottom:1px solid var(--border);background:color-mix(in srgb, var(--surface) 80%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+  header{position:sticky;top:0;z-index:10;padding:14px 0 0;border-bottom:1px solid var(--border);background:color-mix(in srgb, var(--surface) 80%, transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+  .header-nav-row{border-top:1px solid var(--border);margin-top:12px;}
+  .header-nav-row .wrap{padding-top:10px;padding-bottom:10px;}
+  header .wrap{max-width:760px;}
   header .wrap{display:flex;align-items:center;justify-content:space-between;}
   .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;}
   .logo img{height:32px;width:32px;border-radius:8px;flex-shrink:0;}
   .logo .lockup{display:flex;flex-direction:column;line-height:1.2;}
   .logo .name{font-weight:700;font-size:1.15rem;letter-spacing:-0.02em;color:var(--foreground);}
   .logo .name span{color:var(--logo-green);}
+  .logo .name .product{color:#136A65;}
+  @media (prefers-color-scheme: dark){ .logo .name .product{color:#2DAFA8;} }
   .logo .tagline{font-size:0.72rem;color:var(--muted);font-weight:500;}
   .nav-group{display:flex;align-items:center;}
   nav a, .signin-link{margin-left:24px;font-size:0.92rem;color:var(--muted);text-decoration:none;white-space:nowrap;}
   nav a:hover, .signin-link:hover{color:var(--foreground);}
+  .signin-cta{margin-left:16px;white-space:nowrap;border-radius:8px;background:#f59e0b;color:#451a03;padding:6px 12px;font-size:0.88rem;font-weight:600;text-decoration:none;transition:background-color .15s;}
+  .signin-cta:hover{background:#fbbf24;color:#451a03;}
+  nav a.nav-amber-cta{border-radius:8px;background:#f59e0b;color:#451a03 !important;padding:6px 12px;}
+  nav a.nav-amber-cta:hover{background:#fbbf24;color:#451a03 !important;}
   .lang-switch-inline{text-align:right;font-size:0.875rem;margin-bottom:8px;}
   .lang-switch-inline a{text-decoration:none;}
   .lang-switch-inline a:hover{text-decoration:underline;}
@@ -348,6 +358,14 @@
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;}
   footer a{color:var(--muted);text-decoration:none;margin-left:16px;}
   footer a:hover{color:var(--brand-600);}
+  .footer-products-heading{flex-basis:100%;margin:0;font-weight:700;color:var(--foreground);}
+  .footer-products{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0;}
+  .footer-products a{display:block;margin-left:0;}
+  .footer-product-name{display:block;font-weight:600;color:var(--brand-600);}
+  .footer-product-name:hover{text-decoration:underline;}
+  .footer-product-desc{display:block;font-size:0.8rem;color:var(--muted);}
+  .footer-address{flex-basis:100%;margin:0;font-size:0.8rem;}
+  @media (prefers-color-scheme: dark){ .footer-product-name{color:var(--brand-400);} }
 
   @media (max-width:760px){
     .feature-grid{grid-template-columns:1fr;}
@@ -364,18 +382,22 @@
     <a class="logo" href="#top">
       <img src="/brand/mark.svg" alt="">
       <span class="lockup">
-        <span class="name">Case<span>Why</span></span>
+        <span class="name">CaseWhy <span class="product">Immigration</span></span>
         <span class="tagline">Tu caso de USCIS, explicado</span>
       </span>
     </a>
-    <div class="nav-group">
-      <nav>
-        <a href="#how-it-works">Cómo funciona</a>
-        <a href="#trust">Privacidad</a>
-        <a href="https://app.casewhy.com/auth/sign-up?lang=es">Crear cuenta</a>
-      </nav>
-      <a class="signin-link" href="https://app.casewhy.com/es/get-help">Obtener ayuda</a>
-      <a class="signin-link" href="https://app.casewhy.com/auth/sign-in?lang=es">Iniciar sesión</a>
+  </div>
+  <div class="header-nav-row">
+    <div class="wrap">
+      <div class="nav-group">
+        <nav>
+          <a href="#how-it-works" class="nav-amber-cta">Cómo funciona</a>
+          <a href="#trust">Privacidad</a>
+          <a href="https://app.casewhy.com/auth/sign-up?lang=es">Crear cuenta</a>
+        </nav>
+        <a class="signin-link" href="https://app.casewhy.com/es/get-help">Obtener ayuda</a>
+        <a class="signin-cta" href="https://app.casewhy.com/auth/sign-in?lang=es">Iniciar sesión</a>
+      </div>
     </div>
   </div>
 </header>
@@ -548,6 +570,21 @@
 
 <footer>
   <div class="wrap">
+    <p class="footer-products-heading">Otros productos de CaseWhy</p>
+    <div class="footer-products">
+      <a href="https://appeals.casewhy.com" target="_blank" rel="noopener noreferrer">
+        <span class="footer-product-name">CaseWhy Appeals</span>
+        <span class="footer-product-desc">Disputas y apelaciones de cobertura de Medicare</span>
+      </a>
+      <a href="https://disability.casewhy.com" target="_blank" rel="noopener noreferrer">
+        <span class="footer-product-name">CaseWhy Disability</span>
+        <span class="footer-product-desc">Reclamos y apelaciones de SSDI y SSI médico</span>
+      </a>
+      <a href="https://benefits.casewhy.com" target="_blank" rel="noopener noreferrer">
+        <span class="footer-product-name">CaseWhy Benefits</span>
+        <span class="footer-product-desc">Planificación de beneficios del Seguro Social no relacionados con discapacidad</span>
+      </a>
+    </div>
     <span>&copy; 2026 CaseWhy. No afiliado ni respaldado por USCIS o DHS.</span>
     <div>
       <a href="../privacy.html">Política de Privacidad (en inglés)</a>
@@ -558,6 +595,7 @@
       <a href="faq.html">Preguntas Frecuentes</a>
       <a href="https://app.casewhy.com/es/sitemap">Índice del Sitio</a>
     </div>
+    <p class="footer-address">CaseWhy LLC, 7901 4th St N, Ste 300, St. Petersburg, FL 33702.</p>
     <div class="share-widget" data-url="https://www.casewhy.com/es/" data-title="CaseWhy" data-label="Compartir CaseWhy" data-text="Monitorea tu caso de USCIS, entiende qué está pasando realmente, y encuentra ayuda real — gratis, sin anuncios, siempre."></div>
   </div>
 </footer>

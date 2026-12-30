@@ -76,6 +76,8 @@
   .logo .lockup{display:flex;flex-direction:column;line-height:1.2;}
   .logo .name{font-weight:700;font-size:1.15rem;letter-spacing:-0.02em;color:var(--foreground);}
   .logo .name span{color:var(--logo-green);}
+  .logo .name .product{color:#136A65;}
+  @media (prefers-color-scheme: dark){ .logo .name .product{color:#2DAFA8;} }
   .logo .tagline{font-size:0.72rem;color:var(--muted);font-weight:500;}
   main{padding:48px 0 80px;}
   h1{font-size:1.9rem;margin-bottom:6px;letter-spacing:-0.02em;}
@@ -84,6 +86,14 @@
   p, li{color:var(--muted);font-size:0.98rem;}
   strong{color:var(--foreground);}
   footer{border-top:1px solid var(--border);padding:32px 0;font-size:0.85rem;color:var(--muted);}
+  .footer-products-heading{flex-basis:100%;margin:0;font-weight:700;color:var(--foreground);}
+  .footer-products{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0;}
+  .footer-products a{display:block;margin-left:0;}
+  .footer-product-name{display:block;font-weight:600;color:var(--brand-600);}
+  .footer-product-name:hover{text-decoration:underline;}
+  .footer-product-desc{display:block;font-size:0.8rem;color:var(--muted);}
+  .footer-address{flex-basis:100%;margin:0;font-size:0.8rem;}
+  @media (prefers-color-scheme: dark){ .footer-product-name{color:var(--brand-400);} }
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center;}
   footer a{color:var(--muted);text-decoration:none;margin-left:16px;}
   footer a:hover{color:var(--brand-600);}
@@ -97,7 +107,7 @@
     <a class="logo" href="index.html">
       <img src="/brand/mark.svg" alt="">
       <span class="lockup">
-        <span class="name">Case<span>Why</span></span>
+        <span class="name">CaseWhy <span class="product">Immigration</span></span>
         <span class="tagline">Your USCIS case, explained!</span>
       </span>
     </a>
@@ -168,12 +178,28 @@
 
 <footer>
   <div class="wrap">
+    <p class="footer-products-heading">Other CaseWhy products</p>
+    <div class="footer-products">
+      <a href="https://appeals.casewhy.com" target="_blank" rel="noopener noreferrer">
+        <span class="footer-product-name">CaseWhy Appeals</span>
+        <span class="footer-product-desc">Medicare coverage disputes and appeals</span>
+      </a>
+      <a href="https://disability.casewhy.com" target="_blank" rel="noopener noreferrer">
+        <span class="footer-product-name">CaseWhy Disability</span>
+        <span class="footer-product-desc">SSDI and medical SSI claims and appeals</span>
+      </a>
+      <a href="https://benefits.casewhy.com" target="_blank" rel="noopener noreferrer">
+        <span class="footer-product-name">CaseWhy Benefits</span>
+        <span class="footer-product-desc">Non-disability Social Security benefits planning</span>
+      </a>
+    </div>
     <span>&copy; 2026 CaseWhy. Not affiliated with or endorsed by USCIS or DHS.</span>
     <div>
       <a href="index.html">Home</a>
       <a href="privacy.html">Privacy Policy</a>
       <a href="mailto:hello@casewhy.com">Contact</a>
     </div>
+    <p class="footer-address">CaseWhy LLC, 7901 4th St N, Ste 300, St. Petersburg, FL 33702.</p>
   </div>
 </footer>
 

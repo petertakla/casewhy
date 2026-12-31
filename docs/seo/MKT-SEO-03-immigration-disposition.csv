@@ -1,0 +1,11 @@
+ID,Priority,Classification,ExistingRoute,Notes
+IMM-SEO-01,P0,New,,No existing naturalization eligibility date calculator. Requires sourced statutory/regulatory criteria (INA 316/319 physical presence + continuous residence + exceptions) with as-of date and official sources; high source-accuracy risk. Do not start tonight.
+IMM-SEO-02,P0,Existing+public,/processing-times,Agency-reported processing times by form/office with as-of dates already shipped (PROCESSING_TIMES in src/lib/kb/processing-times.ts). Reuse/extend; verify official source link + fallback links remain present.
+IMM-SEO-03,P1,New,,No form-finder route. New questionnaire mapping broad goals to possible forms citing official form instructions/eligibility. Source-accuracy risk; classify only.
+IMM-SEO-04,P1,New,,No citizenship physical-presence calculator. Travel-day convention + continuous-residence exceptions; needs sourced rules. Do not start tonight.
+IMM-SEO-05,P1,New,,No filing-fee calculator. Versioned official fee schedule with as-of date; fees change frequently; high accuracy risk. Do not start.
+IMM-SEO-06,P1,New,,No document checklist generator. General form-specific checklist + export; no sensitive data; lower risk but needs source register before build.
+IMM-SEO-07,P1,New,,No dedicated USCIS notice/status explanation library route. Could extend /processing-times or /faq later; original explanations + official next-step links; must distinguish generic status from verified real-case status.
+IMM-SEO-08,P2,New,,No interview preparation checklist route. By verified supported interview type with official instructions. Medium source risk.
+IMM-SEO-09,P2,Extend,/processing-times (links to OFFICE_LOCATOR_URL and ASC_LOCATOR_URL),No dedicated field-office finder route; processing-times already surfaces official locators. Extend into a dedicated page/section; no invented jurisdiction or routing.
+IMM-SEO-10,P2,New,,No public application/appointment preparation timeline route. General milestones + conditional sequences; no promised agency timing. Lower risk.
